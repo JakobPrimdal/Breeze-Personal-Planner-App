@@ -7,6 +7,14 @@ export async function getHabits(date: string) {
     "SELECT id, name, EXISTS(SELECT 1 FROM habitLog WHERE habitId = habits.id AND date = $1) AS done FROM habits ORDER BY id",
     [date]);
 }
+export async function getHabitCounts(from: string, to: string) {
+  return (await getDb()).select<{ date: string; done: number }[]>(
+    `SELECT l.date AS date, COUNT(*) AS done
+       FROM habitLog l JOIN habits h ON h.id = l.habitId
+      WHERE l.date >= $1 AND l.date <= $2
+      GROUP BY l.date`,
+    [from, to]);
+}
 export async function addHabit(name: string) {
   await (await getDb()).execute("INSERT INTO habits (name) VALUES ($1)", [name]);
 }
