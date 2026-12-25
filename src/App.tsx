@@ -22,17 +22,20 @@ export default function App() {
   return (
     <div className="app">
       <nav>
-        <h2>My<br />Dashboard</h2>
+        <h2>Breeze</h2>
         {pages.map((p) => (
           <button key={p} className={p === page ? "active" : ""} onClick={() => setPage(p)}>
             <NavIcon page={p} />
             <span>{p}</span>
           </button>
         ))}
-        <div className="nav-bottom">
-          <SettingsMenu theme={theme} onChange={setTheme} />
-          <small>Private to you</small>
-        </div>
+          <div className="nav-bottom">
+              <SettingsMenu theme={theme} onChange={setTheme} />
+              <small>Private to you</small>
+              <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
+                  Version 1.0
+              </small>
+          </div>
       </nav>
       <main>
         {page === "Today" ? <TodayView />

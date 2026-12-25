@@ -1,10 +1,8 @@
 import Database from "@tauri-apps/plugin-sql";
 
-// Injected by Vite from vite.config.ts: absolute path to <project root>/planner.db
-declare const __PLANNER_DB_PATH__: string;
-
 async function open() {
-  const db = await Database.load(`sqlite:${__PLANNER_DB_PATH__}`);
+  // A relative path is stored in the app's own data folder for each user
+  const db = await Database.load("sqlite:planner.db");
   await db.execute(`CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
