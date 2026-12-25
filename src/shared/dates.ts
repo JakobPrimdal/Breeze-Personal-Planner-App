@@ -10,3 +10,10 @@ export function key(d: Date) {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 export const short = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// Month and year buckets for goals, as sortable local keys
+export function monthKey(d: Date) {
+  return key(d).slice(0, 7);
+}
+export function yearKey(d: Date) {
+  return String(d.getFullYear());
+}

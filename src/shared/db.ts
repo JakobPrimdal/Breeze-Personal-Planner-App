@@ -14,6 +14,13 @@ async function open() {
     isPriority INTEGER NOT NULL DEFAULT 0)`);
   await db.execute("CREATE TABLE IF NOT EXISTS habits (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)");
   await db.execute("CREATE TABLE IF NOT EXISTS habitLog (habitId INTEGER NOT NULL, date TEXT NOT NULL, PRIMARY KEY (habitId, date))");
+  await db.execute(`CREATE TABLE IF NOT EXISTS goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    scope TEXT NOT NULL CHECK (scope IN ('day', 'month', 'year')),
+    period TEXT NOT NULL,
+    isDone INTEGER NOT NULL DEFAULT 0)`);
+  await db.execute("CREATE INDEX IF NOT EXISTS goals_scope_period ON goals (scope, period)");
   return db;
 }
 
