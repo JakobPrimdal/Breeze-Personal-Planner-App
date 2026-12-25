@@ -9,6 +9,14 @@ interface Route {
   x2: number;
 }
 
+interface WalkOpts {
+  allowMidStop?: boolean;
+  dir?: 1 | -1;
+  maxDist?: number;
+  speed?: [number, number];
+  toEdge?: boolean;
+}
+
 const CAT_W = 108;
 const CAT_H = 80;
 
@@ -131,6 +139,9 @@ export default function LibraryCat() {
     let stateDur = 0;
     let pauseAtEnd = true;
     let wakeAfterPause = false;
+    let startledUntil = -1;
+    let pointerWasInside = false;
+    let pointerReadyAt = 0;
     let x = 0;
     let y = 0;
     let walkFromX = 0;
@@ -142,7 +153,6 @@ export default function LibraryCat() {
     let hopToX = 0;
     let hopToY = 0;
     let hopPeak = 30;
-    let nextWalkDir: 1 | -1 = 1;
     let nextBlink = 0;
     let blinkUntil = 0;
     let blinking = false;
@@ -172,7 +182,11 @@ export default function LibraryCat() {
       return Math.abs(x - routeEnd(route, walkDir)) < 1.5;
     };
 
+    // Sleepy cat: long naps, short lazy awake spells
+    const sleepTime = (initial = false) => (initial ? rand(3000, 5200) : rand(7500, 18000));
+
     const enterSleep = (now: number, dur: number) => {
+      wakeAfterPause = false;
       setState("sleep", now, dur);
     };
 
@@ -184,10 +198,12 @@ export default function LibraryCat() {
 
     let pendingHopDur = 700;
 
-    const startHop = (now: number) => {
+    const startHop = (now: number, fleeClientX?: number) => {
       if (routes.length < 2) {
-        walkDir = walkDir === 1 ? -1 : 1;
-        startWalk(now, true);
+        const sr = stage.getBoundingClientRect();
+        const catCenter = sr.left + x + (catEl.offsetWidth || CAT_W) / 2;
+        const dir: 1 | -1 = fleeClientX != null && fleeClientX < catCenter ? 1 : -1;
+        startWalk(now, { dir, speed: [62, 78], maxDist: 220, toEdge: true });
         return;
       }
       let next = routeIndex + routeDir;
@@ -197,10 +213,17 @@ export default function LibraryCat() {
       }
       routeIndex = Math.max(0, Math.min(routes.length - 1, next));
       const target = routes[routeIndex];
-      const mid = (target.x1 + target.x2) / 2;
-      const landX = x <= mid ? target.x1 : target.x2;
-      nextWalkDir = landX === target.x1 ? 1 : -1;
-      walkDir = nextWalkDir;
+      let landX: number;
+      if (fleeClientX != null) {
+        // Leap to the far side of the shelf, away from the cursor
+        const sr = stage.getBoundingClientRect();
+        const rangeCenter = (target.x1 + target.x2) / 2 + (catEl.offsetWidth || CAT_W) / 2;
+        landX = fleeClientX - sr.left < rangeCenter ? target.x2 : target.x1;
+      } else {
+        const mid = (target.x1 + target.x2) / 2;
+        landX = x <= mid ? target.x1 : target.x2;
+      }
+      walkDir = landX === target.x1 ? 1 : -1;
       hopFromX = x;
       hopFromY = y;
       hopToX = landX;
@@ -215,29 +238,51 @@ export default function LibraryCat() {
       setState("crouch", now, rand(170, 270));
     };
 
-    const startWalk = (now: number, allowMidStop: boolean) => {
+    const startWalk = (now: number, opts: WalkOpts = {}) => {
       const route = routes[routeIndex];
-      const end = routeEnd(route, walkDir);
-      const full = Math.abs(end - x);
-      let target = end;
+      const span = route.x2 - route.x1;
+      let dir = opts.dir;
+      if (!dir) {
+        const canLeft = x - route.x1 > 14;
+        const canRight = route.x2 - x > 14;
+        if (canLeft && canRight) dir = Math.random() < 0.5 ? 1 : -1;
+        else dir = canRight ? 1 : -1;
+      }
+      let target: number;
+      if (opts.toEdge) {
+        target = dir === 1 ? route.x2 : route.x1;
+      } else {
+        const maxDist = opts.maxDist ?? Math.min(190, Math.max(52, span * 0.45));
+        const dist = rand(Math.min(44, maxDist), maxDist);
+        target = clamp(x + dir * dist, route.x1, route.x2);
+        if (Math.abs(target - x) < 14) {
+          const other = dir === 1 ? route.x1 : route.x2;
+          if (Math.abs(other - x) >= 14) {
+            dir = dir === 1 ? -1 : 1;
+            target = clamp(x + dir * dist, route.x1, route.x2);
+          }
+        }
+      }
       let midStop = false;
-      if (allowMidStop && full > 170 && Math.random() < 0.3) {
-        target = x + (end - x) * rand(0.35, 0.72);
+      if (opts.allowMidStop && Math.abs(target - x) > 120 && Math.random() < 0.18) {
+        target = x + (target - x) * rand(0.38, 0.68);
         midStop = true;
       }
       const dist = Math.abs(target - x);
       if (dist < 1.5) {
-        enterPause(now, rand(700, 1200), true);
+        enterSleep(now, sleepTime());
         return;
       }
       walkFromX = x;
       walkToX = target;
       walkPhase = 0;
       prevWalkX = x;
-      const speed = rand(46, 62);
-      const dur = Math.max(280, (dist / speed) * 1000);
+      const [minSpeed, maxSpeed] = opts.speed ?? [27, 40];
+      const speed = rand(minSpeed, maxSpeed);
+      const dur = Math.max(300, (dist / speed) * 1000);
       pauseAtEnd = !midStop;
       setFacing(target >= x ? "right" : "left");
+      walkDir = target >= x ? 1 : -1;
       setState("walk", now, dur);
     };
 
@@ -245,33 +290,59 @@ export default function LibraryCat() {
       const fromWake = wakeAfterPause;
       wakeAfterPause = false;
 
-      if (!pauseAtEnd) {
-        if (!fromWake && Math.random() < 0.1) walkDir = walkDir === 1 ? -1 : 1;
-        startWalk(now, false);
-        return;
-      }
-
-      if (fromWake) {
-        if (Math.random() < 0.6) startHop(now);
-        else {
-          walkDir = walkDir === 1 ? -1 : 1;
-          startWalk(now, true);
+      if (now < startledUntil) {
+        startledUntil = -1;
+        if (Math.random() < 0.55) {
+          enterSleep(now, sleepTime());
+        } else {
+          startWalk(now, { maxDist: 90, speed: [34, 48] });
         }
         return;
       }
 
+      if (!pauseAtEnd) {
+        const r = Math.random();
+        if (r < 0.3) {
+          enterSleep(now, sleepTime());
+          return;
+        }
+        if (r < 0.45) {
+          enterPause(now, rand(1100, 2200), true);
+          return;
+        }
+        startWalk(now, { dir: walkDir, allowMidStop: true });
+        return;
+      }
+
       const r = Math.random();
-      if (r < 0.14) {
-        enterSleep(now, rand(3800, 7800));
+      if (fromWake) {
+        // Just woke up: groggy sit, then mostly doze off again
+        if (r < 0.36) {
+          enterSleep(now, sleepTime());
+          return;
+        }
+        if (r < 0.6) {
+          enterPause(now, rand(1600, 3200), true);
+          return;
+        }
+        if (r < 0.92) {
+          startWalk(now, { allowMidStop: true });
+          return;
+        }
+        startHop(now);
         return;
       }
-      if (r < 0.24) {
-        enterPause(now, rand(900, 1800), true);
+
+      if (r < 0.48) {
+        enterSleep(now, sleepTime());
         return;
       }
-      if (r < 0.44) {
-        walkDir = walkDir === 1 ? -1 : 1;
-        startWalk(now, true);
+      if (r < 0.66) {
+        enterPause(now, rand(1600, 3200), true);
+        return;
+      }
+      if (r < 0.9) {
+        startWalk(now, { allowMidStop: true });
         return;
       }
       startHop(now);
@@ -294,11 +365,61 @@ export default function LibraryCat() {
       blinking = false;
       catEl.dataset.blink = "false";
       nextBlink = now + rand(1800, 3500);
-      nextEarTwitch = now + rand(1200, 3200);
+      nextEarTwitch = now + rand(1600, 3800);
       pauseAtEnd = false;
       wakeAfterPause = false;
-      enterSleep(now, rand(1500, 2600));
+      startledUntil = -1;
+      pointerWasInside = false;
+      pointerReadyAt = now + 300;
+      enterSleep(now, sleepTime(true));
     };
+
+    // Dragging the cursor over the cat wakes it and sends it scrambling away
+    const catHit = (clientX: number, clientY: number) => {
+      const r = catEl.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return false;
+      const sleeping = state === "sleep";
+      const padX = r.width * (sleeping ? 0.14 : 0.08);
+      const top = r.top + r.height * (sleeping ? 0.44 : 0.06);
+      const bottom = r.bottom - r.height * 0.04;
+      return clientX >= r.left + padX && clientX <= r.right - padX &&
+        clientY >= top && clientY <= bottom;
+    };
+
+    const startle = (now: number, clientX: number) => {
+      startledUntil = now + 7000;
+      if (routes.length >= 2) {
+        startHop(now, clientX);
+      } else {
+        const sr = stage.getBoundingClientRect();
+        const catCenter = sr.left + x + (catEl.offsetWidth || CAT_W) / 2;
+        startWalk(now, {
+          dir: clientX < catCenter ? 1 : -1,
+          speed: [60, 76],
+          maxDist: 220,
+          toEdge: true,
+        });
+      }
+    };
+
+    const onPointer = (e: PointerEvent) => {
+      if (cancelled || reduced) return;
+      if (!catHit(e.clientX, e.clientY)) {
+        pointerWasInside = false;
+        return;
+      }
+      const entered = !pointerWasInside;
+      pointerWasInside = true;
+      if (e.type !== "pointerdown" && !entered) return;
+      const now = performance.now();
+      if (now < pointerReadyAt) return;
+      if (state === "crouch" || state === "hop" || state === "land") return;
+      pointerReadyAt = now + 1200;
+      pointerWasInside = false;
+      startle(now, e.clientX);
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
 
     const tick = (now: number) => {
       if (cancelled) return;
@@ -306,10 +427,11 @@ export default function LibraryCat() {
       const tSec = now / 1000;
       const u = stateDur > 0 ? clamp(t / stateDur, 0, 1) : 1;
 
-      // Blinking (not while asleep)
+      // Blinking (not while asleep) — slow, drowsy blinks when sitting
       if (now >= nextBlink && state !== "sleep") {
-        blinkUntil = now + (state === "pause" ? rand(160, 230) : 120);
-        nextBlink = now + rand(2400, 6200);
+        const sleepy = state === "pause";
+        blinkUntil = now + (sleepy ? rand(260, 520) : rand(110, 150));
+        nextBlink = now + (sleepy ? rand(1800, 4200) : rand(2600, 6000));
       }
       const shouldBlink = state !== "sleep" && now < blinkUntil;
       if (shouldBlink !== blinking) {
@@ -321,7 +443,7 @@ export default function LibraryCat() {
       if (now >= nextEarTwitch) {
         earTwitchStart = now;
         earTwitchWhich = Math.random() < 0.5 ? 0 : 1;
-        nextEarTwitch = now + rand(1600, 4400);
+        nextEarTwitch = now + rand(2400, 6000);
       }
       const twitchT = (now - earTwitchStart) / 240;
       let earNear = 0;
@@ -349,9 +471,9 @@ export default function LibraryCat() {
 
       if (state === "sleep") {
         // Sleeping sprite breathing (anchored to the ground line)
-        sleepBreath = Math.sin(tSec * 1.75);
+        sleepBreath = Math.sin(tSec * 1.45);
         if (t >= stateDur) {
-          enterPause(now, rand(750, 1350), pauseAtEnd, true);
+          enterPause(now, rand(1000, 1900), pauseAtEnd, true);
         }
       } else if (state === "walk") {
         const eased = u * u * (3 - 2 * u);
@@ -381,7 +503,7 @@ export default function LibraryCat() {
 
         if (u >= 1) {
           x = walkToX;
-          enterPause(now, pauseAtEnd ? rand(1100, 2500) : rand(650, 1200), pauseAtEnd);
+          enterPause(now, pauseAtEnd ? rand(1300, 2600) : rand(900, 1600), pauseAtEnd);
         }
       } else if (state === "crouch") {
         const e = u * u * (3 - 2 * u);
@@ -445,7 +567,7 @@ export default function LibraryCat() {
         ls.farFront = 10 * bend;
         tailDeg += Math.sin(u * Math.PI) * 6;
         if (u >= 1) {
-          enterPause(now, rand(650, 1400), atRouteEnd());
+          enterPause(now, rand(700, 1400), atRouteEnd());
         }
       } else {
         // pause: standing, looking around, tail swishing, gentle breathing
@@ -527,6 +649,8 @@ export default function LibraryCat() {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeTimer);
       ro.disconnect();
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
     };
   }, []);
 
