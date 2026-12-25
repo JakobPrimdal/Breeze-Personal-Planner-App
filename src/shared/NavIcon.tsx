@@ -1,0 +1,35 @@
+export type NavPage = "Today" | "This Week" | "Calendar" | "Goals";
+
+export default function NavIcon({ page }: { page: NavPage }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {page === "Today" && (
+        <>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </>
+      )}
+      {page === "This Week" && (
+        <>
+          <rect x="3" y="4" width="18" height="17" rx="2.5" />
+          <path d="M3 9h18M9 9v12M15 9v12" />
+        </>
+      )}
+      {page === "Calendar" && (
+        <>
+          <rect x="3" y="5" width="18" height="16" rx="2.5" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+          <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01" strokeWidth="2.4" />
+        </>
+      )}
+      {page === "Goals" && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        </>
+      )}
+    </svg>
+  );
+}
