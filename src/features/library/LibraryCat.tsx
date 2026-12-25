@@ -140,7 +140,6 @@ export default function LibraryCat() {
     let pauseAtEnd = true;
     let wakeAfterPause = false;
     let startledUntil = -1;
-    let pointerWasInside = false;
     let pointerReadyAt = 0;
     let x = 0;
     let y = 0;
@@ -198,12 +197,9 @@ export default function LibraryCat() {
 
     let pendingHopDur = 700;
 
-    const startHop = (now: number, fleeClientX?: number) => {
+    const startHop = (now: number) => {
       if (routes.length < 2) {
-        const sr = stage.getBoundingClientRect();
-        const catCenter = sr.left + x + (catEl.offsetWidth || CAT_W) / 2;
-        const dir: 1 | -1 = fleeClientX != null && fleeClientX < catCenter ? 1 : -1;
-        startWalk(now, { dir, speed: [62, 78], maxDist: 220, toEdge: true });
+        startWalk(now, { speed: [46, 58], maxDist: 180 });
         return;
       }
       let next = routeIndex + routeDir;
@@ -213,16 +209,8 @@ export default function LibraryCat() {
       }
       routeIndex = Math.max(0, Math.min(routes.length - 1, next));
       const target = routes[routeIndex];
-      let landX: number;
-      if (fleeClientX != null) {
-        // Leap to the far side of the shelf, away from the cursor
-        const sr = stage.getBoundingClientRect();
-        const rangeCenter = (target.x1 + target.x2) / 2 + (catEl.offsetWidth || CAT_W) / 2;
-        landX = fleeClientX - sr.left < rangeCenter ? target.x2 : target.x1;
-      } else {
-        const mid = (target.x1 + target.x2) / 2;
-        landX = x <= mid ? target.x1 : target.x2;
-      }
+      const mid = (target.x1 + target.x2) / 2;
+      const landX = x <= mid ? target.x1 : target.x2;
       walkDir = landX === target.x1 ? 1 : -1;
       hopFromX = x;
       hopFromY = y;
@@ -369,12 +357,11 @@ export default function LibraryCat() {
       pauseAtEnd = false;
       wakeAfterPause = false;
       startledUntil = -1;
-      pointerWasInside = false;
       pointerReadyAt = now + 300;
       enterSleep(now, sleepTime(true));
     };
 
-    // Dragging the cursor over the cat wakes it and sends it scrambling away
+    // Dragging the cursor over the cat changes its behaviour: sleeping/sitting -> gets up and walks away
     const catHit = (clientX: number, clientY: number) => {
       const r = catEl.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return false;
@@ -388,34 +375,19 @@ export default function LibraryCat() {
 
     const startle = (now: number, clientX: number) => {
       startledUntil = now + 7000;
-      if (routes.length >= 2) {
-        startHop(now, clientX);
-      } else {
-        const sr = stage.getBoundingClientRect();
-        const catCenter = sr.left + x + (catEl.offsetWidth || CAT_W) / 2;
-        startWalk(now, {
-          dir: clientX < catCenter ? 1 : -1,
-          speed: [60, 76],
-          maxDist: 220,
-          toEdge: true,
-        });
-      }
+      const sr = stage.getBoundingClientRect();
+      const catCenter = sr.left + x + (catEl.offsetWidth || CAT_W) / 2;
+      const awayDir: 1 | -1 = clientX < catCenter ? 1 : -1;
+      startWalk(now, { dir: awayDir, maxDist: 180, speed: [46, 58] });
     };
 
     const onPointer = (e: PointerEvent) => {
       if (cancelled || reduced) return;
-      if (!catHit(e.clientX, e.clientY)) {
-        pointerWasInside = false;
-        return;
-      }
-      const entered = !pointerWasInside;
-      pointerWasInside = true;
-      if (e.type !== "pointerdown" && !entered) return;
+      if (state !== "sleep" && state !== "pause") return;
+      if (!catHit(e.clientX, e.clientY)) return;
       const now = performance.now();
       if (now < pointerReadyAt) return;
-      if (state === "crouch" || state === "hop" || state === "land") return;
-      pointerReadyAt = now + 1200;
-      pointerWasInside = false;
+      pointerReadyAt = now + 2200;
       startle(now, e.clientX);
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
