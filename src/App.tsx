@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TodayView from "./features/today/TodayView";
 import WeekView from "./features/week/WeekView";
+import CalendarView from "./features/calendar/CalendarView";
 
 const pages = ["Today", "This Week", "Calendar"];
 
@@ -16,7 +17,7 @@ export default function App() {
         <small>Private to you</small>
       </nav>
       <main>
-        {page === "Today" ? <TodayView /> : page === "This Week" ? <WeekView /> : <><h1>{page}</h1><p>This page comes in a later version.</p></>}
+        {page === "Today" ? <TodayView /> : page === "This Week" ? <WeekView /> : <CalendarView />}
       </main>
     </div>
   );
