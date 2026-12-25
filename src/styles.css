@@ -233,6 +233,11 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .library-cat[data-pose="pause"] .cat-sit { opacity:1; }
 .cat-sleeping { opacity:0; }
 .library-cat[data-pose="sleep"] .cat-sleeping { opacity:1; }
+.cat-speed { opacity:0; transition:opacity .12s ease; }
+.library-cat[data-pose="walk"] .cat-speed,
+.library-cat[data-pose="crouch"] .cat-speed,
+.library-cat[data-pose="hop"] .cat-speed,
+.library-cat[data-pose="land"] .cat-speed { opacity:1; }
 .eyes-open, .eyes-closed { transition:opacity .06s linear; }
 .eyes-closed { opacity:0; }
 .library-cat[data-blink="true"] .eyes-closed { opacity:1; }
