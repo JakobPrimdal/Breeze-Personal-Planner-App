@@ -27,13 +27,16 @@ This app must remain a fully **local** application when finished.
 
 ```
 src/
-  App.tsx                 Page navigation between Today / This Week / Calendar
+  App.tsx                 Page navigation, theme state, sidebar layout
   main.tsx                React entry point and bundled fonts
-  styles.css              All shared styling (CSS variables for the palette)
+  styles.css              All shared styling (semantic CSS variables + theme palettes)
   shared/
     db.ts                 Single SQLite connection + schema creation
-    dates.ts              Local-date helpers (key, monday, addDays, short)
+    dates.ts              Local-date helpers (key, monday, addDays, short, ...)
     types.ts              Shared domain types (Item)
+    theme.ts              Color scheme list, stored-theme load/save, applyTheme
+    SettingsMenu.tsx      Bottom-left sidebar settings popover (color scheme picker)
+    NavIcon.tsx           Inline SVG icons for sidebar pages
   features/
     today/                TodayView, habits (habitData.ts), Donut
     week/                 WeekView, DayCard, items data (weekData.ts)
@@ -62,6 +65,8 @@ src/
 
 - Reuse existing components (e.g. `DayCard`) and the existing visual language: Fraunces headings, DM Sans body, Allura script accents, and the CSS variables in `styles.css`.
 - Keep styles in `src/styles.css` consistent with the existing classes; there is no CSS framework or UI library.
+- Never hardcode colors in components or new CSS rules. Use the semantic CSS variables (`--blush`, `--paper`, `--pink`, `--plum`, `--gold`, `--brand`, `--ink`, `--muted`, `--surface-2`, `--line`, `--shelf-*`, `--wood-*`, shadows, etc.) so every color scheme works everywhere.
+- Color schemes are applied via `document.documentElement.dataset.theme = id`. To add a theme, add it to `src/shared/theme.ts` and add a matching `html[data-theme="<id>"]` variable block in `src/styles.css` defining the full variable set. The user's chosen scheme is persisted locally in `localStorage` under `planner-color-scheme` (it is a UI preference, not planner data).
 - TypeScript is strict. Use the shared `Item` type and keep component props typed.
 
 ### General
