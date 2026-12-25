@@ -42,7 +42,8 @@ src/
     week/                 WeekView, DayCard, items data (weekData.ts)
     calendar/             CalendarView
     goals/                GoalsView, goals data (goalsData.ts)
-    library/              LibraryView, BookForm, BookCover, LibraryCat, books data (booksData.ts)
+    library/              LibraryView, BookForm, BookCover, CatSit, books data (booksData.ts)
+  assets/                 Animations for the cat
 ```
 
 ### Data layer rules
