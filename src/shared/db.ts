@@ -21,6 +21,17 @@ async function open() {
     period TEXT NOT NULL,
     isDone INTEGER NOT NULL DEFAULT 0)`);
   await db.execute("CREATE INDEX IF NOT EXISTS goals_scope_period ON goals (scope, period)");
+  await db.execute(`CREATE TABLE IF NOT EXISTS books (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    author TEXT NOT NULL DEFAULT '',
+    cover TEXT,
+    finished TEXT NOT NULL,
+    rating INTEGER NOT NULL DEFAULT 0,
+    genre TEXT NOT NULL DEFAULT '',
+    pages INTEGER,
+    notes TEXT NOT NULL DEFAULT '')`);
+  await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
   return db;
 }
 

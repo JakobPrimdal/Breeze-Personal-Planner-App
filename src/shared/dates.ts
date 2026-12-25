@@ -17,3 +17,10 @@ export function monthKey(d: Date) {
 export function yearKey(d: Date) {
   return String(d.getFullYear());
 }
+// Parse a local yyyy-mm-dd key back into a local Date (never UTC)
+export function fromKey(value: string) {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+export const medium = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
