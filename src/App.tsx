@@ -1,15 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TodayView from "./features/today/TodayView";
 import WeekView from "./features/week/WeekView";
 import CalendarView from "./features/calendar/CalendarView";
 import GoalsView from "./features/goals/GoalsView";
 import LibraryView from "./features/library/LibraryView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
+import SettingsMenu from "./shared/SettingsMenu";
+import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
 
 const pages: NavPage[] = ["Today", "This Week", "Calendar", "Goals", "My Library"];
 
 export default function App() {
   const [page, setPage] = useState<NavPage>("Today");
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    const initial = getStoredTheme();
+    applyTheme(initial, false);
+    return initial;
+  });
+  useEffect(() => { applyTheme(theme); }, [theme]);
+
   return (
     <div className="app">
       <nav>
@@ -20,7 +29,10 @@ export default function App() {
             <span>{p}</span>
           </button>
         ))}
-        <small>Private to you</small>
+        <div className="nav-bottom">
+          <SettingsMenu theme={theme} onChange={setTheme} />
+          <small>Private to you</small>
+        </div>
       </nav>
       <main>
         {page === "Today" ? <TodayView />
