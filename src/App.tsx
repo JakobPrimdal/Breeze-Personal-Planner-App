@@ -3,9 +3,10 @@ import TodayView from "./features/today/TodayView";
 import WeekView from "./features/week/WeekView";
 import CalendarView from "./features/calendar/CalendarView";
 import GoalsView from "./features/goals/GoalsView";
+import LibraryView from "./features/library/LibraryView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
 
-const pages: NavPage[] = ["Today", "This Week", "Calendar", "Goals"];
+const pages: NavPage[] = ["Today", "This Week", "Calendar", "Goals", "My Library"];
 
 export default function App() {
   const [page, setPage] = useState<NavPage>("Today");
@@ -25,7 +26,8 @@ export default function App() {
         {page === "Today" ? <TodayView />
           : page === "This Week" ? <WeekView />
           : page === "Calendar" ? <CalendarView />
-          : <GoalsView />}
+          : page === "Goals" ? <GoalsView />
+          : <LibraryView />}
       </main>
     </div>
   );

@@ -1,4 +1,4 @@
-export type NavPage = "Today" | "This Week" | "Calendar" | "Goals";
+export type NavPage = "Today" | "This Week" | "Calendar" | "Goals" | "My Library";
 
 export default function NavIcon({ page }: { page: NavPage }) {
   return (
@@ -28,6 +28,13 @@ export default function NavIcon({ page }: { page: NavPage }) {
           <circle cx="12" cy="12" r="9" />
           <circle cx="12" cy="12" r="5" />
           <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        </>
+      )}
+      {page === "My Library" && (
+        <>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          <path d="M9 7h7M9 11h5" />
         </>
       )}
     </svg>
