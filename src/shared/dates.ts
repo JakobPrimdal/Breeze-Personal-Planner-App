@@ -1,0 +1,12 @@
+export function monday(d: Date) {
+  return addDays(d, -((d.getDay() + 6) % 7));
+}
+export function addDays(d: Date, n: number) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+// Local date; toISOString() would shift the day in Denmark
+export function key(d: Date) {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+export const short = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });

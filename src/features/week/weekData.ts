@@ -1,0 +1,18 @@
+import { getDb } from "../../shared/db";
+import type { Item } from "../../shared/types";
+
+export async function getWeek(week: string) {
+  return (await getDb()).select<Item[]>("SELECT * FROM items WHERE week = $1 ORDER BY id", [week]);
+}
+export async function addItem(title: string, week: string, date: string | null) {
+  await (await getDb()).execute(
+    "INSERT INTO items (title, week, date, isPriority) VALUES ($1, $2, $3, $4)",
+    [title, week, date, date ? 0 : 1]);
+}
+export async function updateItem(i: Item) {
+  await (await getDb()).execute("UPDATE items SET isDone = $1, isPriority = $2 WHERE id = $3",
+    [i.isDone, i.isPriority, i.id]);
+}
+export async function deleteItem(id: number) {
+  await (await getDb()).execute("DELETE FROM items WHERE id = $1", [id]);
+}
