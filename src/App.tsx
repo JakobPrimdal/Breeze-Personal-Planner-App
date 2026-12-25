@@ -2,8 +2,9 @@ import { useState } from "react";
 import TodayView from "./features/today/TodayView";
 import WeekView from "./features/week/WeekView";
 import CalendarView from "./features/calendar/CalendarView";
+import GoalsView from "./features/goals/GoalsView";
 
-const pages = ["Today", "This Week", "Calendar"];
+const pages = ["Today", "This Week", "Calendar", "Goals"];
 
 export default function App() {
   const [page, setPage] = useState("Today");
@@ -17,7 +18,10 @@ export default function App() {
         <small>Private to you</small>
       </nav>
       <main>
-        {page === "Today" ? <TodayView /> : page === "This Week" ? <WeekView /> : <CalendarView />}
+        {page === "Today" ? <TodayView />
+          : page === "This Week" ? <WeekView />
+          : page === "Calendar" ? <CalendarView />
+          : <GoalsView />}
       </main>
     </div>
   );
