@@ -18,7 +18,7 @@ This app must remain a fully **local** application when finished.
 
 - Do **not** implement anything that calls external APIs, makes network requests, or depends on internet access, unless the user explicitly asks for it.
 - Do not add analytics, telemetry, crash reporting, cloud sync, remote auth, CDN scripts/styles/fonts, or auto-update/network dependencies on your own.
-- Fonts and assets must stay bundled locally (the project uses `@fontsource/*` packages). SQLite data stays in the local `planner.db` database.
+- Fonts and assets must stay bundled locally (the project uses `@fontsource/*` packages). SQLite data stays in the local `planner.db` file in the project root (path injected in `vite.config.ts` as `__PLANNER_DB_PATH__`; the file and its `-wal`/`-shm` sidecars are gitignored).
 - If a task seems to require any network or external service, **ask the user first** rather than guessing.
 
 ## Architecture (follow this)

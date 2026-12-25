@@ -23,6 +23,11 @@ pnpm-debug.log*
 src-tauri/target/
 src-tauri/gen/
 
+# Local SQLite database (stored in the project root)
+/planner.db
+/planner.db-shm
+/planner.db-wal
+
 # TypeScript / Vite caches
 *.tsbuildinfo
 .vite/
