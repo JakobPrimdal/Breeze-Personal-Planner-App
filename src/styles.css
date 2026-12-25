@@ -55,13 +55,14 @@ html[data-theme="sunset"] {
   --nav-hover:#ffffff1c; --nav-active:#ffffff30;
 }
 html[data-theme="buttercup"] {
-  --blush:#fde4ec; --paper:#fffaf6; --pink:#f8cddb; --plum:#8f355a; --gold:#f8e39c;
+  /* Butter yellow page background + light pink cards, with butter yellow headers and highlights */
+  --blush:#fbf0b8; --paper:#fde4ec; --pink:#f8e39c; --plum:#8f355a; --gold:#f6de86;
   --brand:#8f355a; --on-brand:#fff;
   --ink:#3a232d; --ink-soft:#5a3a46; --muted:#7a5361; --muted-2:#99717f;
-  --surface-2:#fffefb; --line:#f4d2de; --soft-hover:#f3b8cb; --item-bg:#ffffffa6;
+  --surface-2:#fffaf0; --line:#f0c6d4; --soft-hover:#f3d77d; --item-bg:#ffffffa6;
   --danger-bg:#f7d7e1; --danger-bg-hover:#f1c1d2; --danger-text:#8c1d3b; --error-bg:#fde3ea;
-  --star:#c9942a; --star-off:#e7c3cf;
-  --shelf-1:#fbf0c7; --shelf-2:#f7e6aa; --wood-1:#c49a6c; --wood-2:#8d6542;
+  --star:#c9942a; --star-off:#dbaebd;
+  --shelf-1:#f9d9e3; --shelf-2:#f4c5d5; --wood-1:#c49a6c; --wood-2:#8d6542;
   --shadow-faint:#8f355a14; --shadow-soft:#3a232d33; --shadow-strong:#3a232d55; --backdrop:#3a232d70;
   --nav-hover:#ffffff1c; --nav-active:#ffffff30;
 }
