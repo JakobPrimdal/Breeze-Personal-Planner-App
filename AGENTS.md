@@ -4,7 +4,7 @@ Guidance for agents working on this repository. Follow these rules for every cha
 
 ## Project overview
 
-Planner-app is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It currently has four pages: **Today**, **This Week**, **Calendar**, and **Goals**.
+Planner-app is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It currently has five pages: **Today**, **This Week**, **Calendar**, **Goals**, and **My Library**.
 
 ### Commands
 
@@ -39,14 +39,16 @@ src/
     week/                 WeekView, DayCard, items data (weekData.ts)
     calendar/             CalendarView
     goals/                GoalsView, goals data (goalsData.ts)
+    library/              LibraryView, BookForm, BookCover, books data (booksData.ts)
 ```
 
 ### Data layer rules
 
 - SQLite is the single source of truth. All pages must read and write the same tables and shared data modules so data stays consistent across pages.
-- The schema is defined in `src/shared/db.ts`: `items`, `habits`, `habitLog`, `goals`. Do not create page-specific copies of this data or duplicate database connections; always use `getDb()`.
-- Put item queries/mutations in `src/features/week/weekData.ts`, habit queries/mutations in `src/features/today/habitData.ts`, and goal queries/mutations in `src/features/goals/goalsData.ts` (or import/re-export from them). Add new shared queries there rather than writing ad-hoc SQL inside views.
+- The schema is defined in `src/shared/db.ts`: `items`, `habits`, `habitLog`, `goals`, `books`. Do not create page-specific copies of this data or duplicate database connections; always use `getDb()`.
+- Put item queries/mutations in `src/features/week/weekData.ts`, habit queries/mutations in `src/features/today/habitData.ts`, goal queries/mutations in `src/features/goals/goalsData.ts`, and book queries/mutations in `src/features/library/booksData.ts` (or import/re-export from them). Add new shared queries there rather than writing ad-hoc SQL inside views.
 - Goals have a `scope` (`day`, `month`, or `year`) and a matching local `period` key: `key(date)` (`yyyy-mm-dd`), `monthKey(date)` (`yyyy-mm`), or `yearKey(date)` (`yyyy`). Use the helpers in `src/shared/dates.ts` so goals bucket correctly by local day, month, and year.
+- Books store their cover image as a resized local data URL in `books.cover` (no filesystem/network storage) so the SQLite file stays self-contained. `books.finished` is a local `yyyy-mm-dd` key; parse it with `fromKey()` rather than UTC date parsing. The library shelves are dynamically chunked from `getBooks()` so any number of books keeps adding shelves.
 - After a mutation, reload from the database (see `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
 - `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.
 - `habitLog` stores one row per completed habit per local date.
