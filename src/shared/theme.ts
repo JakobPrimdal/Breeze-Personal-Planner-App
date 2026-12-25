@@ -1,4 +1,4 @@
-export type ThemeId = "rose" | "ocean" | "forest" | "lavender" | "sunset" | "midnight";
+export type ThemeId = "rose" | "ocean" | "forest" | "lavender" | "sunset" | "buttercup" | "midnight";
 
 export interface ThemeOption {
   id: ThemeId;
@@ -12,6 +12,7 @@ export const themes: ThemeOption[] = [
   { id: "forest", name: "Forest", swatch: ["#1f5a3d", "#e9f3ea", "#c7e3cd"] },
   { id: "lavender", name: "Lavender", swatch: ["#5b3a8c", "#f0e9f8", "#ddcdf2"] },
   { id: "sunset", name: "Sunset", swatch: ["#9a3e1f", "#fbe9dd", "#f7cdb9"] },
+  { id: "buttercup", name: "Buttercup", swatch: ["#8f355a", "#fde4ec", "#f8e39c"] },
   { id: "midnight", name: "Midnight", swatch: ["#3b2f63", "#13111b", "#d8b4f0"] },
 ];
 
