@@ -34,3 +34,26 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .donut { width:130px; height:130px; flex:none; border-radius:50%; display:grid; place-items:center; }
 .donut strong { width:92px; height:92px; border-radius:50%; background:var(--paper); display:grid; place-items:center; font:600 24px Fraunces,serif; }
 .chart i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+.pager strong { min-width:140px; text-align:center; }
+.pager .pill { border-radius:18px; padding:0 16px; font-size:14px; font-weight:600; }
+.calendar-layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr); gap:16px; align-items:start; }
+.calendar-card { padding:12px 10px; }
+.cal-weekdays { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:6px; color:var(--plum); font-size:12px; font-weight:600; text-align:center; text-transform:uppercase; letter-spacing:.06em; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.cal-day { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-height:96px; min-width:0; padding:6px; border-radius:10px; background:#fff; border:2px solid transparent; text-align:left; overflow:hidden; transition:background .12s ease; }
+.cal-day:hover { background:var(--blush); }
+.cal-day.other { opacity:.45; }
+.cal-day.selected { background:var(--pink); }
+.cal-day.today { border-color:var(--plum); }
+.cal-day .num { align-self:flex-start; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; font-size:13px; font-weight:600; }
+.cal-day.today .num { background:var(--plum); color:#fff; }
+.cal-items { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.cal-item { display:block; padding:1px 5px; border-radius:5px; background:#ffffffa6; font-size:11px; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cal-item.done { text-decoration:line-through; opacity:.55; }
+.cal-item.priority { background:var(--gold); }
+.cal-more { padding-left:4px; color:var(--plum); font-size:10.5px; }
+.cal-habits { margin-top:auto; color:var(--plum); font-size:10px; font-weight:600; white-space:nowrap; }
+.calendar-side { display:flex; flex-direction:column; gap:16px; }
+.calendar-side .card { min-height:0; }
+.hint { padding:10px 6px; font-size:13px; color:var(--plum); }
+@media (max-width:1080px) { .calendar-layout { grid-template-columns:1fr; } }
