@@ -1,4 +1,9 @@
-export default function Donut({ done, total }: { done: number; total: number }) {
+export default function Donut({ done, total, title = "Your day", empty = "Add a to-do to get started." }: {
+  done: number;
+  total: number;
+  title?: string;
+  empty?: string;
+}) {
   const percent = total ? Math.round((done / total) * 100) : 0;
   return (
     <section className="card chart">
@@ -7,10 +12,10 @@ export default function Donut({ done, total }: { done: number; total: number }) 
         <strong>{percent}%</strong>
       </div>
       <div>
-        <h3>Your day</h3>
+        <h3>{title}</h3>
         <p><i style={{ background: "var(--plum)" }} />{done} done</p>
         <p><i style={{ background: "var(--pink)" }} />{total - done} left</p>
-        {!total && <p>Add a to-do to get started.</p>}
+        {!total && <p>{empty}</p>}
       </div>
     </section>
   );
