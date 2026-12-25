@@ -1,0 +1,77 @@
+# AGENTS.md
+
+Guidance for agents working on this repository. Follow these rules for every change.
+
+## Project overview
+
+Planner-app is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It currently has three pages: **Today**, **This Week**, and **Calendar**.
+
+### Commands
+
+- `npm run dev` — start the Vite frontend
+- `npm run tauri dev` — run the desktop app in development
+- `npm run build` — type-check (`tsc`) and build the frontend; run this before committing
+
+## Local-only rule (important)
+
+This app must remain a fully **local** application when finished.
+
+- Do **not** implement anything that calls external APIs, makes network requests, or depends on internet access, unless the user explicitly asks for it.
+- Do not add analytics, telemetry, crash reporting, cloud sync, remote auth, CDN scripts/styles/fonts, or auto-update/network dependencies on your own.
+- Fonts and assets must stay bundled locally (the project uses `@fontsource/*` packages). SQLite data stays in the local `planner.db` database.
+- If a task seems to require any network or external service, **ask the user first** rather than guessing.
+
+## Architecture (follow this)
+
+### Structure
+
+```
+src/
+  App.tsx                 Page navigation between Today / This Week / Calendar
+  main.tsx                React entry point and bundled fonts
+  styles.css              All shared styling (CSS variables for the palette)
+  shared/
+    db.ts                 Single SQLite connection + schema creation
+    dates.ts              Local-date helpers (key, monday, addDays, short)
+    types.ts              Shared domain types (Item)
+  features/
+    today/                TodayView, habits (habitData.ts), Donut
+    week/                 WeekView, DayCard, items data (weekData.ts)
+    calendar/             CalendarView
+```
+
+### Data layer rules
+
+- SQLite is the single source of truth. All pages must read and write the same tables and shared data modules so data stays consistent across pages.
+- The schema is defined in `src/shared/db.ts`: `items`, `habits`, `habitLog`. Do not create page-specific copies of this data or duplicate database connections; always use `getDb()`.
+- Put item queries/mutations in `src/features/week/weekData.ts` and habit queries/mutations in `src/features/today/habitData.ts` (or import/re-export from them). Add new shared queries there rather than writing ad-hoc SQL inside views.
+- After a mutation, reload from the database (see `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
+- `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.
+- `habitLog` stores one row per completed habit per local date.
+
+### Date rules
+
+- Use local dates through `src/shared/dates.ts`. **Never** use `toISOString()` for date keys — it shifts the day in timezones like Denmark.
+- Parse/construct dates with local constructors (`new Date(y, m, d)`, `addDays`) rather than `new Date("yyyy-mm-dd")`, which is UTC.
+
+### UI rules
+
+- Reuse existing components (e.g. `DayCard`) and the existing visual language: Fraunces headings, DM Sans body, Allura script accents, and the CSS variables in `styles.css`.
+- Keep styles in `src/styles.css` consistent with the existing classes; there is no CSS framework or UI library.
+- TypeScript is strict. Use the shared `Item` type and keep component props typed.
+
+### General
+
+- Make focused changes that match the surrounding code style and naming.
+- Do not commit generated/ignored files (see `.gitignore`), local databases, or editor/OS files.
+- Do not add dependencies unless needed; if uncertain, ask.
+
+## Logical commits
+
+Commit work in small, logical commits rather than one large commit.
+
+- Group changes by concern: for example, data-layer/query changes first, then the feature UI + styles, then navigation/wiring. Each commit should make sense on its own and leave the project building.
+- Use clear, imperative commit messages (e.g. "Add calendar range queries for items and habits").
+- Do not mix unrelated changes or refactors into the same commit. Keep formatting-only, config, and feature changes separate.
+- Never commit secrets, `.env` files, local database files, build output, or generated/IDE/OS files.
+- Verify with `npm run build` before committing. Leave the working tree clean after committing.
