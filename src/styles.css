@@ -91,7 +91,10 @@ nav > button:hover { background:var(--nav-hover); }
 nav > button.active { background:var(--nav-active); }
 nav > button.active svg { opacity:1; }
 .nav-bottom { margin-top:auto; display:flex; flex-direction:column; gap:8px; padding-top:16px; }
-.nav-new-page { border:1px dashed var(--nav-hover); }
+.nav-section-label { margin:12px 10px 2px; color:var(--on-brand); font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; opacity:.55; }
+.nav > .nav-new-page { align-self:flex-start; gap:6px; margin:0 6px; padding:5px 10px; border:1px dashed var(--nav-hover); border-radius:999px; font-size:12px; opacity:.72; }
+.nav > .nav-new-page:hover { opacity:1; background:var(--nav-hover); }
+.nav > .nav-new-page svg { width:13px; height:13px; }
 .nav-bottom small { margin:0 10px; opacity:.8; }
 button { font:inherit; background:none; border:0; cursor:pointer; color:inherit; }
 main { flex:1; overflow:auto; padding:32px 40px; }

@@ -75,6 +75,7 @@ export default function App() {
               <span>{p}</span>
             </button>
           ))}
+          <div className="nav-section-label">Your pages</div>
           {customPages.map((p) => {
             const id = `custom:${p.id}`;
             return (
@@ -85,7 +86,10 @@ export default function App() {
             );
           })}
           <button type="button" className="nav-new-page" onClick={() => setPageForm({})}>
-            <NavIcon page="custom:new" />
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
             <span>New page</span>
           </button>
           <div className="nav-bottom">
