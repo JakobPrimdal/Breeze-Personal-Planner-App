@@ -48,7 +48,7 @@ src/
     week/                 WeekView, DayCard, items data (weekData.ts)
     calendar/             CalendarView
     goals/                GoalsView, goals data (goalsData.ts)
-    library/              LibraryView, BookForm, BookCover, LibraryCat, booksData.ts, shelfStyle.ts
+    library/              LibraryView, BookForm, BookCover, LibraryCat, booksData.ts, shelfStyle.ts, bookSort.ts
     custom/               Custom pages: customPagesData.ts, components.ts, CustomComponent.tsx,
                           CustomPageForm.tsx, CustomPageView.tsx
   assets/                 Animations for the cat
@@ -68,7 +68,8 @@ src-tauri/
 - When inserting a row and needing its new ID, use `result.lastInsertId` from `db.execute()`. Do **not** use `SELECT last_insert_rowid()` — it can execute on a different pooled SQLite connection and return the wrong ID.
 - Custom pages are stored in SQLite. Page and component ordering use the `position` columns. New predefined components must be registered in `src/features/custom/components.ts` (typed by `CustomComponentId` — avoid untyped raw component strings) **and** implemented in `CustomComponent.tsx`. Custom page widgets should reuse existing feature components/data modules (e.g. `DayCard`, `Donut`, `BookCover`, `HabitsCard`) and reload from SQLite after mutations.
 - Goals have a `scope` (`day`, `month`, or `year`) and a matching local `period` key: `key(date)` (`yyyy-mm-dd`), `monthKey(date)` (`yyyy-mm`), or `yearKey(date)` (`yyyy`). Use the helpers in `src/shared/dates.ts` so goals bucket correctly by local day, month, and year.
-- Books store their cover image as a resized local data URL in `books.cover` (no filesystem/network storage) so the SQLite file stays self-contained. `books.finished` is a local `yyyy-mm-dd` key; parse it with `fromKey()` rather than UTC date parsing. The library shelves are dynamically chunked from `getBooks()` so any number of books keeps adding shelves.
+- Books store their cover image as a resized local data URL in `books.cover` (no filesystem/network storage) so the SQLite file stays self-contained. `books.finished` is a local `yyyy-mm-dd` key; parse it with `fromKey()` rather than UTC date parsing. `books.series` is an optional string (`''` means no series); existing databases are migrated in `db.ts` by adding the column when missing.
+- Library shelf layout is derived from `getLibraryShelves()` in `src/features/library/bookSort.ts`, so shelves are automatically added/removed when sorting changes. Default sort is newest added (`id DESC`), finished sort is newest finished first, and series sort groups one series per shelf A–Z with books ordered by earliest finished date first; books without a series each get their own shelf. Long series wrap onto additional shelf rows.
 - After a mutation, reload from the database (see the `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
 - `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.
 - `habitLog` stores one row per completed habit per local date.
@@ -85,6 +86,7 @@ src-tauri/
 - Never hardcode colors in components or new CSS rules. Use the semantic CSS variables (`--blush`, `--paper`, `--pink`, `--plum`, `--gold`, `--brand`, `--ink`, `--muted`, `--surface-2`, `--line`, `--shelf-*`, `--wood-*`, `--wood-dark-*`, shadows, etc.) so every color scheme works everywhere.
 - Color schemes are applied via `document.documentElement.dataset.theme = id`. To add a theme, add it to `src/shared/theme.ts` and add a matching `html[data-theme="<id>"]` variable block in `src/styles.css` defining the full variable set (including the shelf and wood variables). The user's chosen scheme is persisted locally in `localStorage` under `planner-color-scheme` (it is a UI preference, not planner data).
 - Library shelf styles live in `src/features/library/shelfStyle.ts`; new options need matching styles in `styles.css`. The selected style is persisted in `localStorage` under `planner-library-shelf-style` and the picker is shown in `SettingsMenu` only while on the My Library page.
+- Library sort options live in `src/features/library/bookSort.ts`; the selected sort is persisted in `localStorage` under `planner-library-book-sort` and chosen from the dropdown in the My Library header.
 - TypeScript is strict. Use the shared `Item` type and keep component props typed.
 
 ### General
