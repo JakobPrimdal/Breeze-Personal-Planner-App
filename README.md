@@ -1,6 +1,6 @@
 # Breeze
 
-Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, goals, and reading library together in one calm desktop app — with everything stored on your own computer and no accounts, cloud sync, telemetry, or internet connection required.
+Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, goals, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required.
 
 > **Private to you.** Breeze is designed to work completely offline.
 
@@ -158,24 +158,4 @@ If you plan to distribute the DMG publicly, sign and notarize it with an Apple D
 
 ## Project status
 
-Breeze is an early personal project (version 0.1.0). The focus is a small, polished, offline planner rather than a cloud service.
-
-## Contributing
-
-Repository conventions and architecture rules for contributors and coding agents are documented in [`AGENTS.md`](./AGENTS.md). In short:
-
-- Keep the app fully local — do not add network requests, analytics, CDNs, or cloud dependencies.
-- Use the shared database and feature data modules for all planner data.
-- Use the date helpers in `src/shared/dates.ts`.
-- Use semantic CSS variables from `src/styles.css` so every theme and shelf style keeps working.
-- Run `npm run build` before committing.
-
-## Acknowledgements
-
-- Built with [OpenCode](https://opencode.ai) and free AI models
-- Powered by [Tauri](https://tauri.app/), [React](https://react.dev/), [Vite](https://vite.dev/), and [SQLite](https://www.sqlite.org/)
-- Fonts: Fraunces, DM Sans, and Allura via Fontsource
-
-## License
-
-No license has been specified for this project yet.
+Breeze is an early personal project (version TBD). The focus is a small, polished, offline planner rather than a cloud service.
