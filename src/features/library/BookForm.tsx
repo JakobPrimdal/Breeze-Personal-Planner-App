@@ -40,6 +40,7 @@ function shrinkImage(file: File) {
 export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
+  const [series, setSeries] = useState("");
   const [finished, setFinished] = useState(() => key(new Date()));
   const [genre, setGenre] = useState("");
   const [pages, setPages] = useState("");
@@ -86,6 +87,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
       await onAdd({
         title: cleanTitle,
         author: author.trim(),
+        series: series.trim(),
         cover,
         finished,
         rating,
@@ -112,6 +114,11 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
           <span>Author</span>
           <input value={author} onChange={(e) => setAuthor(e.target.value)}
             placeholder="Who wrote it?" />
+        </label>
+        <label className="field">
+          <span>Series <em>(optional)</em></span>
+          <input value={series} onChange={(e) => setSeries(e.target.value)}
+            placeholder="e.g. A series name" />
         </label>
         <label className="field">
           <span>Finished reading</span>

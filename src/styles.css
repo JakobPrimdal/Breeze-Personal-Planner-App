@@ -153,6 +153,10 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .library-head { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; }
 .library-head h1 { margin-bottom:6px; }
 .library-head .lede { margin:0; }
+.library-head-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.sort-control { display:flex; align-items:center; gap:6px; color:var(--plum); font-size:12.5px; font-weight:600; }
+.sort-control select { padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+.sort-control select:focus-visible { outline:2px solid var(--plum); outline-offset:1px; }
 .btn-primary { padding:10px 18px; border-radius:999px; background:var(--brand); color:var(--on-brand); font-size:14px; font-weight:600; }
 .btn-primary:hover { filter:brightness(1.1); }
 .btn-primary:disabled { opacity:.6; cursor:default; }
@@ -198,7 +202,11 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .bookshelf.bookcase .book-label { color:var(--on-brand); }
 .bookshelf.bookcase .book-label span { color:var(--on-brand); opacity:.72; }
 .bookshelf.bookcase .shelf-empty { color:var(--on-brand); opacity:.85; }
+.bookshelf.bookcase .shelf-series-heading { color:var(--on-brand); padding-left:10px; padding-right:10px; }
 .shelf { margin-bottom:6px; }
+.shelf-row + .shelf-row { margin-top:12px; }
+.shelf-series-heading { display:flex; align-items:center; gap:10px; padding:0 14px 8px; color:var(--plum); font-family:Fraunces,serif; font-size:17px; }
+.shelf-series-heading::after { content:""; flex:1; height:1px; background:currentColor; opacity:.22; }
 .shelf-books, .shelf-labels { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); column-gap:12px; padding:0 14px; }
 .shelf-books { align-items:end; }
 .book-cover-btn { display:block; width:100%; max-width:112px; margin:0 auto; padding:0; }

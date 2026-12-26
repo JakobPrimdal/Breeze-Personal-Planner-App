@@ -5,8 +5,13 @@ import BookCover from "./BookCover";
 import BookForm from "./BookForm";
 import LibraryCat from "./LibraryCat";
 import type { ShelfStyle } from "./shelfStyle";
-
-const BOOKS_PER_SHELF = 5;
+import {
+  bookSorts,
+  getLibraryShelves,
+  getStoredBookSort,
+  saveBookSort,
+  type BookSort,
+} from "./bookSort";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -39,6 +44,7 @@ function BookDetail({ book, seed, onClose, onDelete }: {
             : <p className="book-muted">Not rated</p>}
           <dl className="book-facts">
             <div><dt>Finished</dt><dd>{medium(fromKey(book.finished))}</dd></div>
+            {book.series && <div><dt>Series</dt><dd>{book.series}</dd></div>}
             {book.genre && <div><dt>Genre</dt><dd>{book.genre}</dd></div>}
             {book.pages != null && <div><dt>Pages</dt><dd>{book.pages}</dd></div>}
           </dl>
@@ -55,6 +61,9 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
   const [error, setError] = useState("");
+  const [sort, setSort] = useState<BookSort>(() => getStoredBookSort());
+
+  useEffect(() => { saveBookSort(sort); }, [sort]);
 
   const load = useCallback(() => getBooks().then(setBooks), []);
   const fail = (e: unknown) => setError(`Could not use the database: ${e}`);
@@ -77,11 +86,10 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
 
-  // Each shelf holds a fixed number of books; more books add more shelves
-  const shelves: Book[][] = [];
-  for (let i = 0; i < books.length; i += BOOKS_PER_SHELF) {
-    shelves.push(books.slice(i, i + BOOKS_PER_SHELF));
-  }
+  // Shelves are derived from the current sort, so changing the sort adds or
+  // removes shelves automatically.
+  const shelves = getLibraryShelves(books, sort);
+  const seeds = new Map(books.map((book, i) => [book.id, i]));
 
   return (
     <>
@@ -96,9 +104,18 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
                 : "Every book you finish earns a spot on the shelf."}
             </p>
           </div>
-          <button type="button" className="btn-primary" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? "Close" : "+ Add book"}
-          </button>
+          <div className="library-head-actions">
+            <label className="sort-control">
+              <span>Sort by</span>
+              <select value={sort} aria-label="Sort books by"
+                onChange={(e) => setSort(e.target.value as BookSort)}>
+                {bookSorts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </label>
+            <button type="button" className="btn-primary" onClick={() => setShowForm((v) => !v)}>
+              {showForm ? "Close" : "+ Add book"}
+            </button>
+          </div>
         </div>
         {error && <p role="alert">{error}</p>}
 
@@ -115,27 +132,34 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
               <div className="shelf-empty">Your bookshelf is waiting for its first book.</div>
               <div className="shelf-plank" aria-hidden="true" />
             </>
-          ) : shelves.map((shelf, shelfIndex) => (
-            <div className="shelf" key={shelfIndex}>
-              <div className="shelf-books">
-                {shelf.map((book, i) => (
-                  <button key={book.id} type="button" className="book-cover-btn"
-                    aria-label={`Open details for ${book.title}`}
-                    onClick={() => setSelected(book)}>
-                    <BookCover book={book} seed={shelfIndex * BOOKS_PER_SHELF + i} />
-                  </button>
-                ))}
-              </div>
-              <div className="shelf-plank" aria-hidden="true" />
-              <div className="shelf-labels">
-                {shelf.map((book) => (
-                  <button key={book.id} type="button" className="book-label"
-                    onClick={() => setSelected(book)}>
-                    <strong>{book.title}</strong>
-                    <span>{book.author || short(fromKey(book.finished))}</span>
-                  </button>
-                ))}
-              </div>
+          ) : shelves.map((shelf) => (
+            <div className={`shelf${shelf.series ? " series-shelf" : ""}`} key={shelf.key}>
+              {shelf.series && (
+                <div className="shelf-series-heading"><span>{shelf.series}</span></div>
+              )}
+              {shelf.rows.map((row, rowIndex) => (
+                <div className="shelf-row" key={rowIndex}>
+                  <div className="shelf-books">
+                    {row.map((book) => (
+                      <button key={book.id} type="button" className="book-cover-btn"
+                        aria-label={`Open details for ${book.title}`}
+                        onClick={() => setSelected(book)}>
+                        <BookCover book={book} seed={seeds.get(book.id) ?? 0} />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="shelf-plank" aria-hidden="true" />
+                  <div className="shelf-labels">
+                    {row.map((book) => (
+                      <button key={book.id} type="button" className="book-label"
+                        onClick={() => setSelected(book)}>
+                        <strong>{book.title}</strong>
+                        <span>{book.author || short(fromKey(book.finished))}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           ))}
         </div>
