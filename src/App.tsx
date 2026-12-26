@@ -7,6 +7,7 @@ import LibraryView from "./features/library/LibraryView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
 import SettingsMenu from "./shared/SettingsMenu";
 import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
+import { getStoredShelfStyle, saveShelfStyle, type ShelfStyle } from "./features/library/shelfStyle";
 
 const pages: NavPage[] = ["Today", "This Week", "Calendar", "Goals", "My Library"];
 
@@ -18,6 +19,8 @@ export default function App() {
     return initial;
   });
   useEffect(() => { applyTheme(theme); }, [theme]);
+  const [shelfStyle, setShelfStyle] = useState<ShelfStyle>(() => getStoredShelfStyle());
+  useEffect(() => { saveShelfStyle(shelfStyle); }, [shelfStyle]);
 
   return (
     <div className="app">
@@ -30,7 +33,9 @@ export default function App() {
           </button>
         ))}
           <div className="nav-bottom">
-              <SettingsMenu theme={theme} onChange={setTheme} />
+              <SettingsMenu theme={theme} onChange={setTheme}
+                showShelfStyle={page === "My Library"}
+                shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle} />
               <small>Private to you</small>
               <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
                   Version 1.0
@@ -42,7 +47,7 @@ export default function App() {
           : page === "This Week" ? <WeekView />
           : page === "Calendar" ? <CalendarView />
           : page === "Goals" ? <GoalsView />
-          : <LibraryView />}
+          : <LibraryView shelfStyle={shelfStyle} />}
       </main>
     </div>
   );

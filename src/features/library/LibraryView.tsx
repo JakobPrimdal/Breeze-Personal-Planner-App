@@ -4,6 +4,7 @@ import { addBook, deleteBook, getBooks, type Book, type NewBook } from "./booksD
 import BookCover from "./BookCover";
 import BookForm from "./BookForm";
 import LibraryCat from "./LibraryCat";
+import type { ShelfStyle } from "./shelfStyle";
 
 const BOOKS_PER_SHELF = 5;
 
@@ -49,7 +50,7 @@ function BookDetail({ book, seed, onClose, onDelete }: {
   );
 }
 
-export default function LibraryView() {
+export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
@@ -108,7 +109,7 @@ export default function LibraryView() {
           </section>
         )}
 
-        <div className="bookshelf">
+        <div className={`bookshelf${shelfStyle === "bookcase" ? " bookcase" : ""}`}>
           {books.length === 0 ? (
             <>
               <div className="shelf-empty">Your bookshelf is waiting for its first book.</div>

@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { shelfStyles, type ShelfStyle } from "../features/library/shelfStyle";
 import { themes, type ThemeId } from "./theme";
 
 interface Props {
   theme: ThemeId;
   onChange: (theme: ThemeId) => void;
+  showShelfStyle?: boolean;
+  shelfStyle?: ShelfStyle;
+  onShelfStyleChange?: (style: ShelfStyle) => void;
 }
 
-export default function SettingsMenu({ theme, onChange }: Props) {
+export default function SettingsMenu({
+  theme,
+  onChange,
+  showShelfStyle = false,
+  shelfStyle,
+  onShelfStyleChange,
+}: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -50,6 +60,20 @@ export default function SettingsMenu({ theme, onChange }: Props) {
               </button>
             ))}
           </div>
+          {showShelfStyle && shelfStyle && onShelfStyleChange && (
+            <div className="settings-section">
+              <div className="settings-title">Bookshelf style</div>
+              <div className="shelf-style-grid">
+                {shelfStyles.map((s) => (
+                  <button type="button" key={s.id}
+                    className={`shelf-style-option${s.id === shelfStyle ? " active" : ""}`}
+                    aria-pressed={s.id === shelfStyle} onClick={() => onShelfStyleChange(s.id)}>
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
