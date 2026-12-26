@@ -30,6 +30,15 @@ async function open() {
     pages INTEGER,
     notes TEXT NOT NULL DEFAULT '')`);
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
+  await db.execute(`CREATE TABLE IF NOT EXISTS customPages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0)`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS customPageComponents (
+    pageId INTEGER NOT NULL,
+    componentId TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (pageId, componentId))`);
   return db;
 }
 
