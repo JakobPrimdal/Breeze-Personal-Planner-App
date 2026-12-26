@@ -34,10 +34,10 @@ export async function createCustomPage(name: string, components: CustomComponent
   const db = await getDb();
   const [next] = await db.select<{ next: number }[]>(
     "SELECT COALESCE(MAX(position), -1) + 1 AS next FROM customPages");
-  await db.execute("INSERT INTO customPages (name, position) VALUES ($1, $2)", [name, next.next]);
-  const [{ id }] = await db.select<{ id: number }[]>("SELECT last_insert_rowid() AS id");
-  await insertComponents(id, components);
-  return id;
+  const result = await db.execute("INSERT INTO customPages (name, position) VALUES ($1, $2)", [name, next.next]);
+  if (result.lastInsertId == null) throw new Error("Could not determine the new page id");
+  await insertComponents(result.lastInsertId, components);
+  return result.lastInsertId;
 }
 
 export async function updateCustomPage(id: number, name: string, components: CustomComponentId[]) {
