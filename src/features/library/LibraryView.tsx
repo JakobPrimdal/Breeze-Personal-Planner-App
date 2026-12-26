@@ -109,7 +109,7 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
           </section>
         )}
 
-        <div className={`bookshelf${shelfStyle === "bookcase" ? " bookcase" : ""}`}>
+        <div className={`bookshelf${shelfStyle === "shelf" ? "" : " bookcase"}${shelfStyle === "dark-bookcase" ? " dark-wood" : ""}`}>
           {books.length === 0 ? (
             <>
               <div className="shelf-empty">Your bookshelf is waiting for its first book.</div>

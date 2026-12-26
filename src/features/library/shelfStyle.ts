@@ -1,4 +1,4 @@
-export type ShelfStyle = "shelf" | "bookcase";
+export type ShelfStyle = "shelf" | "bookcase" | "dark-bookcase";
 
 export interface ShelfStyleOption {
   id: ShelfStyle;
@@ -8,6 +8,7 @@ export interface ShelfStyleOption {
 export const shelfStyles: ShelfStyleOption[] = [
   { id: "shelf", name: "Bookshelf" },
   { id: "bookcase", name: "Bookcase" },
+  { id: "dark-bookcase", name: "Dark bookcase" },
 ];
 
 const STORAGE_KEY = "planner-library-shelf-style";
