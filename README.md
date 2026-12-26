@@ -154,8 +154,6 @@ npm run tauri build -- --bundles dmg
 
 Local builds are ad-hoc signed (`"signingIdentity": "-"` in `src-tauri/tauri.conf.json`) and are not notarized with an Apple Developer ID. On the first launch, macOS may warn that Breeze cannot be verified. You can open it from **System Settings → Privacy & Security → Open Anyway**, or right-click the app and choose **Open**.
 
-If you plan to distribute the DMG publicly, sign and notarize it with an Apple Developer ID.
-
 ## Project status
 
 Breeze is an early personal project (version TBD). The focus is a small, polished, offline planner rather than a cloud service.
