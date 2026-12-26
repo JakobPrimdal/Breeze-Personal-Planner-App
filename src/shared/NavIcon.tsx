@@ -1,6 +1,6 @@
 export type NavPage = "Today" | "This Week" | "Calendar" | "Goals" | "My Library";
 
-export default function NavIcon({ page }: { page: NavPage }) {
+export default function NavIcon({ page }: { page: string }) {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -35,6 +35,12 @@ export default function NavIcon({ page }: { page: NavPage }) {
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           <path d="M9 7h7M9 11h5" />
+        </>
+      )}
+      {page.startsWith("custom:") && (
+        <>
+          <rect x="4" y="3" width="16" height="18" rx="2.5" />
+          <path d="M8 8h8M8 12h8M8 16h5" />
         </>
       )}
     </svg>
