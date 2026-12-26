@@ -23,12 +23,17 @@ async function open() {
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     author TEXT NOT NULL DEFAULT '',
+    series TEXT NOT NULL DEFAULT '',
     cover TEXT,
     finished TEXT NOT NULL,
     rating INTEGER NOT NULL DEFAULT 0,
     genre TEXT NOT NULL DEFAULT '',
     pages INTEGER,
     notes TEXT NOT NULL DEFAULT '')`);
+  const bookColumns = await db.select<{ name: string }[]>("PRAGMA table_info(books)");
+  if (!bookColumns.some((c) => c.name === "series")) {
+    await db.execute("ALTER TABLE books ADD COLUMN series TEXT NOT NULL DEFAULT ''");
+  }
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
   await db.execute(`CREATE TABLE IF NOT EXISTS customPages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -4,6 +4,7 @@ export interface Book {
   id: number;
   title: string;
   author: string;
+  series: string;
   cover: string | null; // resized image as a local data URL
   finished: string; // local yyyy-mm-dd
   rating: number; // 0 = unrated, 1..5 stars
@@ -15,13 +16,13 @@ export interface Book {
 export type NewBook = Omit<Book, "id">;
 
 export async function getBooks() {
-  return (await getDb()).select<Book[]>("SELECT * FROM books ORDER BY finished DESC, id DESC");
+  return (await getDb()).select<Book[]>("SELECT * FROM books ORDER BY id DESC");
 }
 export async function addBook(b: NewBook) {
   await (await getDb()).execute(
-    `INSERT INTO books (title, author, cover, finished, rating, genre, pages, notes)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [b.title, b.author, b.cover, b.finished, b.rating, b.genre, b.pages, b.notes]);
+    `INSERT INTO books (title, author, cover, finished, rating, genre, pages, notes, series)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [b.title, b.author, b.cover, b.finished, b.rating, b.genre, b.pages, b.notes, b.series]);
 }
 export async function deleteBook(id: number) {
   await (await getDb()).execute("DELETE FROM books WHERE id = $1", [id]);
