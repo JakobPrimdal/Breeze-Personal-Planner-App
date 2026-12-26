@@ -75,7 +75,7 @@ export default function App() {
               <span>{p}</span>
             </button>
           ))}
-          <div className="nav-section-label">Your pages</div>
+          <div className="nav-section-label">My pages</div>
           {customPages.map((p) => {
             const id = `custom:${p.id}`;
             return (
