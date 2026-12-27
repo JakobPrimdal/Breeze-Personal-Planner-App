@@ -3,7 +3,7 @@ import { fromKey, medium, short } from "../../shared/dates";
 import { addBook, deleteBook, getBooks, updateBook, type Book, type NewBook } from "./booksData";
 import BookCover from "./BookCover";
 import BookForm from "./BookForm";
-import LibraryCat from "./LibraryCat";
+import LibraryCats from "./LibraryCat";
 import type { ShelfStyle } from "./shelfStyle";
 import { formatPrice, getLibraryValueTotals } from "./libraryValue";
 import {
@@ -77,6 +77,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
   showCount: boolean;
 }) {
   const [books, setBooks] = useState<Book[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
@@ -85,7 +86,13 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
 
   useEffect(() => { saveBookSort(sort); }, [sort]);
 
-  const load = useCallback(() => getBooks().then(setBooks), []);
+  const load = useCallback(
+    () => getBooks().then((next) => {
+      setBooks(next);
+      setLoaded(true);
+    }),
+    [],
+  );
   const fail = (e: unknown) => setError(`Could not use the database: ${e}`);
   useEffect(() => { load().catch(fail); }, [load]);
   const run = (change: Promise<void>) => change.then(load).catch(fail);
@@ -217,7 +224,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
             </div>
           ))}
         </div>
-        <LibraryCat />
+        {loaded && <LibraryCats />}
       </div>
 
       {selected && (
