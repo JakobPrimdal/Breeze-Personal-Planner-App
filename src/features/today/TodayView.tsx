@@ -65,7 +65,7 @@ export default function TodayView({ usageDays, usageError }: {
       <div className="columns">
         <Donut done={today.filter((i) => i.isDone).length} total={today.length} />
         <DayCard title="Today's to-dos" className="" items={today}
-          onAdd={(t) => run(addItem(t, week, date))}
+          onAdd={(t, isPriority) => run(addItem(t, week, date, isPriority))}
           onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
           onStar={(i) => run(updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }))}
           onDelete={(i) => run(deleteItem(i.id))} />

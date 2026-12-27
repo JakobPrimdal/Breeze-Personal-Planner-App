@@ -36,9 +36,9 @@ export default function WeekView() {
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="grid">
-        <DayCard key={week} title="Priorities" className="priority"
+        <DayCard key={week} title="Priorities" className="priority" forcePriority
           items={items.filter((i) => i.isPriority)}
-          onAdd={(t) => run(addItem(t, week, null))} {...actions} />
+          onAdd={(t) => run(addItem(t, week, null, true))} {...actions} />
         {names.map((name, n) => {
           const day = addDays(start, n);
           const date = key(day);
@@ -46,7 +46,7 @@ export default function WeekView() {
             <DayCard key={date} title={name} label={short(day)}
               className={date === key(new Date()) ? "today" : ""}
               items={items.filter((i) => i.date === date)}
-              onAdd={(t) => run(addItem(t, week, date))} {...actions} />
+              onAdd={(t, isPriority) => run(addItem(t, week, date, isPriority))} {...actions} />
           );
         })}
       </div>

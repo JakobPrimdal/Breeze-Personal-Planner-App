@@ -31,7 +31,7 @@ function TodayTodosCard({ onChanged }: { onChanged: () => void }) {
     <>
       {error && <p role="alert">{error}</p>}
       <DayCard title="Today's to-dos" className="" items={items}
-        onAdd={(t) => run(addItem(t, week, date))}
+        onAdd={(t, isPriority) => run(addItem(t, week, date, isPriority))}
         onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
         onStar={(i) => run(updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }))}
         onDelete={(i) => run(deleteItem(i.id))} />

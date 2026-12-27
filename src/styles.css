@@ -319,3 +319,10 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .streak-counter { display:flex; align-items:baseline; flex:none; gap:5px; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--muted); font-size:12px; font-weight:600; }
 .streak-counter .streak-label { color:var(--plum); }
 .streak-counter strong { color:var(--plum); font:600 20px Fraunces,serif; line-height:1; }
+.todo-add { display:flex; align-items:center; gap:4px; }
+.todo-add input { flex:1; min-width:0; width:auto; }
+.priority-toggle, .priority-star { flex:none; border-radius:8px; color:var(--muted-2); line-height:1; }
+.priority-toggle { display:grid; place-items:center; width:30px; height:30px; padding:0; font-size:17px; }
+.priority-star { padding:3px 5px; font-size:16px; }
+.priority-toggle:hover, .priority-star:hover { background:var(--pink); }
+.priority-toggle.on, .priority-star.on { color:var(--star); }
