@@ -1,6 +1,6 @@
 # Breeze
 
-Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required.
+Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required (apart from the optional Google Books ISBN lookup in your library).
 
 > **Private to you.** Breeze is designed to work completely offline.
 
@@ -14,7 +14,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
 - **Vision Board** — upload a picture of your vision board and keep notes about it underneath, stored locally with your planner.
 - **Habit Tracking** — an overview of which habits were completed on which dates, viewed by day, week, month, or year with period navigation and a jump-to-now button. Click any day up to today to tick or untick that habit; each habit only appears from the day it was created, and removes from view once you stop tracking it.
-- **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves.
+- **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Add a book by ISBN to look up its title, author, pages, genre, cover, and listing price (when available) from the Google Books API; the cover is downloaded and stored locally. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves. Turn on **Show estimated library value** in Settings (available while on My Library) to see the total of your saved list prices in the top-right corner, grouped by currency.
 - **Custom pages** — create your own pages from reusable components:
   - Today's to-dos
   - Habits
@@ -40,7 +40,7 @@ Breeze was developed with the help of [OpenCode](https://opencode.ai) and free A
 
 ## Architecture
 
-Breeze is a single-window Tauri desktop app. The React frontend renders all pages and talks to SQLite through Tauri's SQL plugin; the Rust side is intentionally small and only registers the SQL plugin.
+Breeze is a single-window Tauri desktop app. The React frontend renders all pages and talks to SQLite through Tauri's SQL plugin; the Rust side is intentionally small and registers the SQL plugin plus the HTTP plugin used for Google Books ISBN lookups.
 
 ```text
 .
@@ -63,11 +63,11 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── goals/              # GoalsView, goalsData
 │   │   ├── visionBoard/        # VisionBoardView, visionBoardData
 │   │   ├── habits/             # HabitTrackerView
-│   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort
+│   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort, googleBooks, libraryValue
 │   │   └── custom/             # Custom page builder, data queries, and widget renderers
 │   └── assets/                 # Cat animation assets
 ├── src-tauri/
-│   ├── src/main.rs             # Tauri entry point and SQL plugin registration
+│   ├── src/main.rs             # Tauri entry point and SQL + HTTP plugin registration
 │   ├── tauri.conf.json         # App identity, window settings, bundle targets, icons
 │   ├── capabilities/           # Tauri permissions
 │   └── icons/                  # App icons
@@ -86,13 +86,14 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 - Components reload data from the database after mutations instead of keeping long-lived local copies that could drift between pages.
 - Dates are handled with local-date helpers in `src/shared/dates.ts` rather than UTC conversions, so day boundaries stay correct in local time zones.
 - Book cover images and the vision board picture are resized and stored as local data URLs inside SQLite, keeping the database self-contained.
-- UI preferences (selected color scheme, shelf style, and book sort order) are stored in `localStorage`; planner content stays in SQLite.
+- Books also store the ISBN, Google Books listing price (`price`, nullable), and its currency code (`currency`); older databases are migrated automatically by adding the columns when missing.
+- UI preferences (selected color scheme, shelf style, book sort order, and whether to show the estimated library value) are stored in `localStorage`; planner content stays in SQLite.
 
 ### UI and styling
 
 - All styling lives in `src/styles.css`, using semantic CSS variables rather than hardcoded colors.
 - Themes are applied through `document.documentElement.dataset.theme`, with a matching variable palette for each theme.
-- Fonts and visual assets are bundled locally — the app makes no external network requests.
+- Fonts and visual assets are bundled locally. The only external network requests are the optional Google Books API lookups made from the My Library page when you choose to look up an ISBN.
 
 ## Getting started
 
@@ -110,6 +111,20 @@ Install the Tauri prerequisites for macOS from the [Tauri setup guide](https://t
 ```bash
 npm install
 ```
+
+### Configure the Google Books API key
+
+ISBN lookup in **My Library** uses the Google Books API. Copy `.env.example` to `.env` and paste your key:
+
+```bash
+cp .env.example .env
+```
+
+```dotenv
+VITE_GOOGLE_BOOKS_API_KEY=your_key_here
+```
+
+`.env` is gitignored and never committed. Vite reads this value at build time and bundles it into the production frontend, so `npm run tauri build` includes the key inside the built app and DMG. The rest of the app works fully offline; without a key, ISBN lookup shows an explanation instead of calling the API.
 
 ### Run in development
 
