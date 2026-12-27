@@ -18,6 +18,7 @@ Breeze is an early personal project (version TBD). The focus is a small, polishe
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
 - **Vision Board** — upload a picture of your vision board and keep notes about it underneath, stored locally with your planner.
 - **Habit Tracking** — an overview of which habits were completed on which dates, viewed by day, week, month, or year with period navigation and a jump-to-now button. Click any day up to today to tick or untick that habit; each habit only appears from the day it was created, and removes from view once you stop tracking it.
+- **Meals** — plan breakfast, lunch, dinner, and an optional snack for each day, sorted by day, week, or month with period navigation and autosave.
 - **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Add a book by ISBN to look up its title, author, pages, genre, description, and cover from the Google Books API; the cover is downloaded and stored locally, the description appears in book details separately from your own notes. Pricing comes from the free Near Fine API (buyer country Denmark, DKK): the saved price is the average item price across offers (shipping excluded), ignoring zero-price offers unless every returned price is 0, in which case the price is saved as 0. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves. In Settings (available while on My Library), independently turn on **Show estimated library value** (total of saved prices in the top-right corner, grouped by currency) and **Show book count** (total books in the top-right corner).
 - **Custom pages** — create your own pages from reusable components:
   - Today's to-dos
@@ -65,6 +66,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── goals/              # GoalsView, goalsData
 │   │   ├── visionBoard/        # VisionBoardView, visionBoardData
 │   │   ├── habits/             # HabitTrackerView
+│   │   ├── meals/              # MealsView, mealsData
 │   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort, googleBooks, nearfine, libraryValue
 │   │   └── custom/             # Custom page builder, data queries, and widget renderers
 │   └── assets/                 # Cat animation assets
@@ -83,7 +85,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 ### Data layer
 
 - SQLite is the single source of truth for planner data.
-- The schema in `src/shared/db.ts` defines `items`, `habits`, `habitLog`, `goals`, `books`, `usageStreak`, `visionBoard`, `customPages`, and `customPageComponents`.
+- The schema in `src/shared/db.ts` defines `items`, `habits`, `habitLog`, `goals`, `books`, `meals`, `usageStreak`, `visionBoard`, `customPages`, and `customPageComponents`.
 - Each feature owns its queries and mutations in a dedicated data module (`weekData.ts`, `habitData.ts`, `streakData.ts`, `goalsData.ts`, `booksData.ts`, `visionBoardData.ts`, `customPagesData.ts`).
 - Components reload data from the database after mutations instead of keeping long-lived local copies that could drift between pages.
 - Dates are handled with local-date helpers in `src/shared/dates.ts` rather than UTC conversions, so day boundaries stay correct in local time zones.
