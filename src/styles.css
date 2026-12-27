@@ -363,3 +363,11 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .day-nav button:hover { background:var(--pink); }
 .day-nav button:focus-visible { outline:2px solid var(--plum); outline-offset:2px; }
 .day-nav .day-nav-today { padding:0 12px; font-size:12px; color:var(--ink); }
+nav > button { position:relative; }
+nav > button[draggable="true"] { cursor:grab; user-select:none; -webkit-user-drag:element; }
+nav > button.nav-dragging { opacity:.45; }
+nav > button.nav-drop-before::before, nav > button.nav-drop-after::after { content:""; position:absolute; left:6px; right:6px; height:2px; border-radius:999px; background:var(--on-brand); pointer-events:none; }
+nav > button.nav-drop-before::before { top:-4px; }
+nav > button.nav-drop-after::after { bottom:-4px; }
+.nav-drop-end { position:relative; }
+.nav-drop-end::before { content:""; position:absolute; left:6px; right:6px; top:-4px; height:2px; border-radius:999px; background:var(--on-brand); pointer-events:none; }
