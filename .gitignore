@@ -17,7 +17,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Environment files
+# Environment files (Google Books API key lives in .env — never commit it)
 .env
 .env.*
 !.env.example
