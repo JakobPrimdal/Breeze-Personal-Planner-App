@@ -246,7 +246,7 @@ export default function MealsView() {
           <MealDayCard date={key(anchor)} values={values} onChange={updateMeal} variant="day" />
         </div>
       ) : (
-        <div className={scope === "week" ? "grid meals-grid" : "grid meals-grid meals-month-grid"}>
+        <div className={scope === "week" ? "meals-grid" : "meals-grid meals-month-grid"}>
           {days.map((day) => {
             const date = key(day);
             return (
