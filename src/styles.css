@@ -326,3 +326,4 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .priority-star { padding:3px 5px; font-size:16px; }
 .priority-toggle:hover, .priority-star:hover { background:var(--pink); }
 .priority-toggle.on, .priority-star.on { color:var(--star); }
+.todo-priority { border-radius:8px; background:var(--gold); padding-left:6px; padding-right:6px; }

@@ -23,7 +23,7 @@ export default function DayCard({
       <header><h3>{title}</h3><span>{label}</span></header>
       <ul>
         {items.map((i) => (
-          <li key={i.id} className={i.isDone ? "done" : ""}>
+          <li key={i.id} className={`${i.isDone ? "done" : ""}${i.isPriority ? " todo-priority" : ""}`}>
             <label>
               <input type="checkbox" checked={!!i.isDone} onChange={() => onToggle(i)} />
               <span>{i.title}</span>
