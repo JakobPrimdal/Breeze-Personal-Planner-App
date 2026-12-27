@@ -229,7 +229,8 @@ def render_strip(frames: list[dict], scale: float) -> Image.Image:
         new_h = max(1, round(piece.height * scale))
         piece = piece.resize((new_w, new_h), Image.Resampling.LANCZOS)
         left = index * CELL + (CELL - new_w) // 2
-        top = CELL - PADDING - new_h
+        # Sit the paws directly on the shelf: no transparent gap at the bottom.
+        top = CELL - new_h
         strip.alpha_composite(piece, (left, top))
     return strip
 
