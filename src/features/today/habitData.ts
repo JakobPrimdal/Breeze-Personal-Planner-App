@@ -42,11 +42,14 @@ export async function addHabit(name: string, date: string) {
     "INSERT INTO habits (name, createdOn) VALUES ($1, $2)",
     [name, date]);
 }
-export async function toggleHabit(h: Habit, date: string) {
+export async function setHabitDone(habitId: number, date: string, done: boolean) {
   await (await getDb()).execute(
-    h.done ? "DELETE FROM habitLog WHERE habitId = $1 AND date = $2"
-           : "INSERT OR IGNORE INTO habitLog (habitId, date) VALUES ($1, $2)",
-    [h.id, date]);
+    done ? "INSERT OR IGNORE INTO habitLog (habitId, date) VALUES ($1, $2)"
+         : "DELETE FROM habitLog WHERE habitId = $1 AND date = $2",
+    [habitId, date]);
+}
+export async function toggleHabit(h: Habit, date: string) {
+  await setHabitDone(h.id, date, !h.done);
 }
 export async function stopHabit(id: number, date: string) {
   await (await getDb()).execute(
