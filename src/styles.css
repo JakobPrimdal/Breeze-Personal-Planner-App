@@ -483,13 +483,11 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .meal-field input { width:100%; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); padding:8px 10px; color:var(--ink); font:inherit; font-size:14px; }
 .meal-field input:focus { outline:2px solid var(--plum); outline-offset:1px; }
 .meal-field input::placeholder { color:var(--muted-2); opacity:.8; }
-.meal-day-single .meal-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.meal-day-single .meal-fields { display:flex; flex-direction:column; gap:12px; }
 .meal-day-single .meal-field input { padding:10px 12px; font-size:15px; }
-.meal-day-single .meal-field-optional { grid-column:1 / -1; }
 .meals-grid { display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; gap:16px; }
 .meals-grid .meal-day-card { flex:0 1 260px; min-height:0; }
 .meals-month-grid .meal-day-card { flex-basis:240px; }
-@media (max-width:620px) { .meal-day-single .meal-fields { grid-template-columns:1fr; } }
 .today-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; }
 .today-head > div:first-child { min-width:0; }
 .today-head h1 { margin-bottom:12px; }
