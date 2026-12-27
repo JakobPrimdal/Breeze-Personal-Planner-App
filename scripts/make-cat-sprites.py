@@ -275,10 +275,32 @@ ANIMATION_SCALE = {
 }
 
 
+def median(values: list[float]) -> float:
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
+
+
+def orange_idle_height() -> float:
+    """Median idle height of the original pixel-art cat, in cell pixels."""
+    image = Image.open(CATS_DIR / "orange-tabby" / "OrangeTabby-Idle.png").convert("RGBA")
+    alpha = np.array(image.getchannel("A"))
+    cell = image.height
+    heights = []
+    for x0 in range(0, image.width, cell):
+        rows = np.flatnonzero((alpha[:, x0 : x0 + cell] > 24).any(axis=1))
+        if len(rows):
+            heights.append(rows[-1] - rows[0] + 1)
+    return median(heights) / cell * CELL
+
+
 def main() -> None:
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
     OUT_DIR.mkdir(parents=True)
+    target_height = orange_idle_height()
 
     for cat_dir in sorted(p for p in CATS_DIR.iterdir() if p.is_dir()):
         if cat_dir.name in SKIP_CATS or cat_dir.name == OUT_DIR.name:
@@ -294,6 +316,15 @@ def main() -> None:
                 max_h = max(max_h, y1 - y0 + 1)
 
         scale = min((CELL - 2 * PADDING) / max_w, (CELL - 2 * PADDING) / max_h)
+        # Match every cat's idle height to the original orange tabby.
+        idle_heights = []
+        for path, frames in sheets:
+            for animation, indexes in animation_targets(path.name, len(frames)):
+                if animation == "idle":
+                    idle_heights = [
+                        frames[i]["bbox"][3] - frames[i]["bbox"][1] + 1 for i in indexes
+                    ]
+        scale *= target_height / (median(idle_heights) * scale)
         out_cat = OUT_DIR / cat_dir.name
         out_cat.mkdir(parents=True, exist_ok=True)
         summary = []
