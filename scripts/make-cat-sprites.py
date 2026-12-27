@@ -259,6 +259,22 @@ def animation_targets(filename: str, frame_count: int) -> list[tuple[str, list[i
     raise ValueError(f"Unrecognised cat animation file: {filename}")
 
 
+# Some source sheets draw the same cat at a different zoom (most noticeably the
+# "happy" sheets of the combined-sheet cats). These multipliers bring every
+# animation back to the cat's idle size so the cat does not grow or shrink when
+# it changes activity.
+ANIMATION_SCALE = {
+    "brown-cat": {"jump": 0.96, "groom": 0.99, "happy": 0.98, "look": 0.97, "rest": 0.99},
+    "gismo-cat": {"walk": 1.13, "jump": 1.13, "groom": 0.88, "happy": 0.69, "rest": 0.98},
+    "grey-kitten-cat": {"walk": 1.05, "jump": 1.01, "groom": 1.06, "happy": 1.02, "look": 1.01, "rest": 1.05},
+    "grey-tabby-cat": {"walk": 1.26, "jump": 1.27, "groom": 0.94, "happy": 0.82, "rest": 1.16},
+    "red-fluffy-cat": {"groom": 1.06, "happy": 1.03, "look": 1.02},
+    "red-white-cat": {"walk": 1.02, "jump": 1.01, "look": 0.99, "rest": 1.01},
+    "siamese-cat": {"walk": 0.99, "jump": 0.94, "groom": 0.93, "happy": 0.96, "rest": 0.99},
+    "tajlfe-cat": {"walk": 1.07, "jump": 1.08, "groom": 0.91, "happy": 0.89, "rest": 1.13},
+}
+
+
 def main() -> None:
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
@@ -284,7 +300,8 @@ def main() -> None:
         for path, frames in sheets:
             for animation, indexes in animation_targets(path.name, len(frames)):
                 selected = [frames[i] for i in indexes]
-                render_strip(selected, scale).save(
+                animation_scale = scale * ANIMATION_SCALE.get(cat_dir.name, {}).get(animation, 1.0)
+                render_strip(selected, animation_scale).save(
                     out_cat / f"{animation}.png", optimize=True
                 )
                 summary.append(f"{animation}={len(selected)}")
