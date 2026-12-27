@@ -44,7 +44,6 @@ export default function TodayView({ usageDays, usageError }: {
   const weekStart = monday(selectedDay);
   const hour = now.getHours();
   const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  const openPriorities = items.filter((i) => i.isPriority && !i.isDone).length;
   const selectedLabel = selectedDay.toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
     ...(selectedDay.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}),
@@ -60,7 +59,7 @@ export default function TodayView({ usageDays, usageError }: {
           <span className="script">up top</span>
           <h1>Good {greeting}, {USER}</h1>
           <div className="today-subline">
-            <p>{selectedLabel}. {openPriorities} open priorities this week.</p>
+            <p>{selectedLabel}.</p>
             <div className="day-nav" role="group" aria-label="Browse days">
               <button type="button" aria-label="Previous day" title="Previous day"
                 onClick={() => shiftDay(-1)}>‹</button>
