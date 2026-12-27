@@ -330,3 +330,17 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .today-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; max-width:880px; margin:0 auto; }
 .today-column { display:flex; flex-direction:column; gap:16px; min-width:0; }
 @media (max-width:900px) { .today-columns { grid-template-columns:1fr; max-width:440px; } }
+.habit-history-card { min-height:210px; padding:12px; }
+.habit-history-card header { margin-bottom:10px; }
+.habit-history-hint { padding:0 4px 8px; }
+.habit-history-scroll { overflow-x:auto; }
+.habit-history-table { width:100%; border-collapse:collapse; font-size:13px; }
+.habit-history-table th, .habit-history-table td { padding:7px 4px; border-bottom:1px solid var(--line); text-align:center; min-width:26px; }
+.habit-history-table thead th { color:var(--plum); font-size:11.5px; font-weight:600; white-space:nowrap; }
+.habit-history-table thead th:first-child, .habit-history-table tbody th { text-align:left; }
+.habit-history-table tbody th { min-width:120px; color:var(--ink); font-size:13.5px; font-weight:600; overflow-wrap:anywhere; }
+.habit-history-table tbody tr:last-child th, .habit-history-table tbody tr:last-child td { border-bottom:0; }
+.habit-history-table td.is-done { background:var(--blush); }
+.habit-history-check { color:var(--plum); font-size:15px; font-weight:700; }
+.habit-history-count { display:inline-grid; place-items:center; min-width:24px; height:24px; padding:0 5px; border-radius:999px; background:var(--gold); color:var(--ink); font-size:12px; font-weight:700; }
+.habit-history-dot { color:var(--muted-2); opacity:.5; }
