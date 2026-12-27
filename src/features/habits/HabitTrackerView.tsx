@@ -3,6 +3,7 @@ import { addDays, key, monday, monthKey, short } from "../../shared/dates";
 import {
   getAllHabits,
   getHabitLogs,
+  setHabitDone,
   type HabitInfo,
   type HabitLogEntry,
 } from "../today/habitData";
@@ -141,7 +142,9 @@ export default function HabitTrackerView() {
   const [habits, setHabits] = useState<HabitInfo[]>([]);
   const [logs, setLogs] = useState<HabitLogEntry[]>([]);
   const [error, setError] = useState("");
+  const [busyCell, setBusyCell] = useState<string | null>(null);
 
+  const todayKey = key(localToday());
   const range = rangeFor(scope, anchor);
   const from = key(range.start);
   const to = key(range.end);
@@ -187,6 +190,20 @@ export default function HabitTrackerView() {
   const jumpToNow = () => setAnchor(localToday());
   const pickScope = (next: Scope) => setScope(next);
 
+  const toggleCell = async (habitId: number, date: string, done: boolean) => {
+    const cellId = `${habitId}|${date}`;
+    setBusyCell(cellId);
+    try {
+      await setHabitDone(habitId, date, !done);
+      await load();
+      setError("");
+    } catch (e) {
+      setError(`Could not use the database: ${e}`);
+    } finally {
+      setBusyCell(null);
+    }
+  };
+
   return (
     <>
       <span className="script">look back</span>
@@ -220,6 +237,11 @@ export default function HabitTrackerView() {
             Each number is how many days that habit was completed in the month.
           </p>
         )}
+        {scope !== "year" && visibleHabits.length > 0 && (
+          <p className="hint habit-history-hint">
+            Click a day up to today to tick or untick a habit.
+          </p>
+        )}
         {habits.length === 0 ? (
           <p className="hint">No habits yet. Add some on Today to start tracking.</p>
         ) : visibleHabits.length === 0 ? (
@@ -249,21 +271,42 @@ export default function HabitTrackerView() {
                       }
                       const count = tally.get(`${habit.id}|${col.key}`) ?? 0;
                       const done = count > 0;
-                      const cellLabel = scope === "year"
-                        ? `${habit.name}: completed ${count} ${count === 1 ? "day" : "days"} in ${col.title}`
-                        : `${habit.name}: ${done ? "completed" : "not completed"} on ${col.title}`;
-                      return (
-                        <td key={col.key} className={done ? "is-done" : ""}
-                          aria-label={cellLabel} title={cellLabel}>
-                          {scope === "year" ? (
-                            count > 0
+                      const cellClass = done ? "is-done" : "";
+                      if (scope === "year") {
+                        const cellLabel = `${habit.name}: completed ${count} ${count === 1 ? "day" : "days"} in ${col.title}`;
+                        return (
+                          <td key={col.key} className={cellClass}
+                            aria-label={cellLabel} title={cellLabel}>
+                            {count > 0
                               ? <span className="habit-history-count">{count}</span>
-                              : <span className="habit-history-dot">·</span>
-                          ) : (
-                            done
-                              ? <span className="habit-history-check">✓</span>
-                              : <span className="habit-history-dot">·</span>
-                          )}
+                              : <span className="habit-history-dot">·</span>}
+                          </td>
+                        );
+                      }
+                      const cellLabel = `${habit.name}: ${done ? "completed" : "not completed"} on ${col.title}`;
+                      const content = done
+                        ? <span className="habit-history-check">✓</span>
+                        : <span className="habit-history-dot">·</span>;
+                      if (col.key > todayKey) {
+                        const futureLabel = `${cellLabel} (future date)`;
+                        return (
+                          <td key={col.key} className={`${cellClass} habit-history-future`}
+                            aria-label={futureLabel} title={futureLabel}>
+                            {content}
+                          </td>
+                        );
+                      }
+                      const cellId = `${habit.id}|${col.key}`;
+                      return (
+                        <td key={col.key} className={cellClass}>
+                          <button type="button" className="habit-history-cell"
+                            disabled={busyCell === cellId}
+                            aria-pressed={done}
+                            aria-label={`${cellLabel}. Click to ${done ? "untick" : "tick"}.`}
+                            title={`${cellLabel} — click to ${done ? "untick" : "tick"}`}
+                            onClick={() => { void toggleCell(habit.id, col.key, done); }}>
+                            {content}
+                          </button>
                         </td>
                       );
                     })}

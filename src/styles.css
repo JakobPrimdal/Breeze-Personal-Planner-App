@@ -352,3 +352,8 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .habit-remove-actions .btn-danger { margin-top:0; }
 .habit-remove-modal .hint { padding:0; font-size:12px; line-height:1.45; }
 .habit-history-table td.habit-history-inactive { background:var(--surface-2); }
+.habit-history-future { opacity:.45; }
+.habit-history-cell { display:inline-grid; place-items:center; width:26px; height:26px; margin:-4px 0; padding:0; border-radius:8px; color:inherit; line-height:1; cursor:pointer; }
+.habit-history-cell:hover:not(:disabled) { background:var(--pink); }
+.habit-history-cell:focus-visible { outline:2px solid var(--plum); outline-offset:2px; }
+.habit-history-cell:disabled { opacity:.5; cursor:default; }
