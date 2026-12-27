@@ -357,3 +357,9 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .habit-history-cell:hover:not(:disabled) { background:var(--pink); }
 .habit-history-cell:focus-visible { outline:2px solid var(--plum); outline-offset:2px; }
 .habit-history-cell:disabled { opacity:.5; cursor:default; }
+.today-subline { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+.day-nav { display:inline-flex; align-items:center; gap:4px; }
+.day-nav button { display:grid; place-items:center; min-width:30px; height:30px; padding:0 8px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--plum); font-size:16px; font-weight:600; line-height:1; }
+.day-nav button:hover { background:var(--pink); }
+.day-nav button:focus-visible { outline:2px solid var(--plum); outline-offset:2px; }
+.day-nav .day-nav-today { padding:0 12px; font-size:12px; color:var(--ink); }
