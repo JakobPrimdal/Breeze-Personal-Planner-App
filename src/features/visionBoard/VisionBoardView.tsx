@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { getVisionBoard, saveVisionBoard, type VisionBoard } from "./visionBoardData";
 
 // Read the chosen picture, shrink it and return a local data URL
@@ -34,12 +34,19 @@ export default function VisionBoardView() {
   const [board, setBoard] = useState<VisionBoard>({ image: null, notes: "" });
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [savingCount, setSavingCount] = useState(0);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const boardRef = useRef<VisionBoard>({ image: null, notes: "" });
+  const notesRef = useRef("");
+  const writeQueue = useRef(Promise.resolve());
+  const notesTimer = useRef<number | null>(null);
+  const busy = savingCount > 0;
 
   const load = useCallback(async () => {
     const stored = await getVisionBoard();
+    boardRef.current = stored;
+    notesRef.current = stored.notes;
     setBoard(stored);
     setNotes(stored.notes);
   }, []);
@@ -48,18 +55,60 @@ export default function VisionBoardView() {
     load().catch((e: unknown) => setError(`Could not use the database: ${e}`));
   }, [load]);
 
-  const persist = async (next: VisionBoard, failure: string) => {
-    setBusy(true);
+  // Writes run one at a time, and each one reads the latest picture/notes so
+  // overlapping saves never overwrite each other with a stale value.
+  const enqueueSave = useCallback((makeNext: () => VisionBoard, failure: string) => {
+    setSavingCount((count) => count + 1);
     setError("");
-    try {
+    const task = writeQueue.current.then(async () => {
+      const next = makeNext();
       await saveVisionBoard(next);
-      await load();
+      const stored = await getVisionBoard();
+      boardRef.current = stored;
+      setBoard(stored);
+      if (notesRef.current === next.notes) {
+        notesRef.current = stored.notes;
+        setNotes(stored.notes);
+      }
       setConfirmRemove(false);
-    } catch (err) {
+    }).catch((err: unknown) => {
       setError(`${failure}: ${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      setBusy(false);
+    }).finally(() => {
+      setSavingCount((count) => Math.max(0, count - 1));
+    });
+    writeQueue.current = task.then(() => undefined, () => undefined);
+    return task;
+  }, []);
+
+  const saveImage = useCallback((image: string | null, failure: string) =>
+    enqueueSave(() => ({ image, notes: notesRef.current }), failure), [enqueueSave]);
+
+  const saveNotes = useCallback(() =>
+    enqueueSave(() => ({ image: boardRef.current.image, notes: notesRef.current }),
+      "Could not save your notes"), [enqueueSave]);
+
+  // Save notes automatically a moment after typing stops
+  useEffect(() => {
+    if (notes === board.notes) return;
+    notesTimer.current = window.setTimeout(() => {
+      notesTimer.current = null;
+      void saveNotes();
+    }, 600);
+    return () => {
+      if (notesTimer.current !== null) {
+        window.clearTimeout(notesTimer.current);
+        notesTimer.current = null;
+      }
+    };
+  }, [notes, board.notes, saveNotes]);
+
+  const flushNotes = () => {
+    if (notesRef.current === boardRef.current.notes) return;
+    if (notesTimer.current !== null) {
+      window.clearTimeout(notesTimer.current);
+      notesTimer.current = null;
     }
+    void saveNotes();
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -71,28 +120,19 @@ export default function VisionBoardView() {
       setError("Please choose an image file.");
       return;
     }
-    setBusy(true);
-    setError("");
+    setSavingCount((count) => count + 1);
     try {
       const image = await shrinkImage(file);
-      await saveVisionBoard({ image, notes });
-      await load();
-      setConfirmRemove(false);
+      await saveImage(image, "Could not save that picture");
     } catch (err) {
-      setError(`Could not save that picture: ${err instanceof Error ? err.message : String(err)}`);
+      setError(`Could not read that picture: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
-      setBusy(false);
+      setSavingCount((count) => Math.max(0, count - 1));
     }
   };
 
-  const submitNotes = (e: FormEvent) => {
-    e.preventDefault();
-    if (notes === board.notes) return;
-    void persist({ image: board.image, notes }, "Could not save your notes");
-  };
-
   const removePicture = () => {
-    void persist({ image: null, notes }, "Could not remove the picture");
+    void saveImage(null, "Could not remove the picture");
   };
 
   const changed = notes !== board.notes;
@@ -148,20 +188,18 @@ export default function VisionBoardView() {
         )}
         <input ref={fileInput} type="file" accept="image/*" onChange={onFile} hidden />
 
-        <form className="vision-board-notes" onSubmit={submitNotes}>
+        <div className="vision-board-notes">
           <label className="field" htmlFor="vision-board-notes"><span>Notes</span></label>
           <textarea id="vision-board-notes" rows={5} value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={(e) => { notesRef.current = e.target.value; setNotes(e.target.value); }}
+            onBlur={flushNotes}
             placeholder="Write what this vision means to you…" />
           <div className="vision-board-notes-foot">
-            <span className="vision-board-status">
-              {busy ? "Saving…" : changed ? "Unsaved changes" : "Saved locally"}
+            <span className="vision-board-status" aria-live="polite">
+              {busy || changed ? "Saving…" : "Saved locally"}
             </span>
-            <button type="submit" className="btn-primary" disabled={busy || !changed}>
-              Save notes
-            </button>
           </div>
-        </form>
+        </div>
       </section>
     </>
   );
