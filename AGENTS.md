@@ -75,6 +75,7 @@ src-tauri/
 - Library shelf layout is derived from `getLibraryShelves()` in `src/features/library/bookSort.ts`, so shelves are automatically added/removed when sorting changes. Default sort is newest added (`id DESC`), finished sort is newest finished first, and series sort groups one series per shelf A–Z with books ordered by earliest finished date first; books without a series each get their own shelf. Long series wrap onto additional shelf rows.
 - After a mutation, reload from the database (see the `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
 - `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.
+- `addItem(title, week, date, isPriority)` accepts an explicit optional priority flag. `DayCard` shows a priority toggle next to the add input on all todo pages; the undated weekly Priorities card passes `forcePriority` so new items are always priorities and cannot become orphaned.
 - `habitLog` stores one row per completed habit per local date.
 
 ### Date rules

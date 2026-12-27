@@ -6,8 +6,8 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 
 ## Features
 
-- **Today** — a friendly daily overview with a greeting, week strip, progress donut, day streak counter, today's to-dos, and a habits checklist.
-- **This Week** — weekly priorities plus a day-by-day planner for the current week, with to-dos, priorities, and quick add.
+- **Today** — a friendly daily overview with a greeting, week strip, progress donut, day streak counter, today's to-dos with optional priorities, and a habits checklist.
+- **This Week** — weekly priorities plus a day-by-day planner for the current week, with to-dos, optional priority when adding, priorities, and quick add.
 - **Calendar** — a month calendar with to-dos shown on each day and a detail panel for the selected day's to-dos and habits.
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
 - **Vision Board** — upload a picture of your vision board and keep notes about it underneath, stored locally with your planner.
