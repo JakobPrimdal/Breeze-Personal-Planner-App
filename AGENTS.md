@@ -77,7 +77,7 @@ src-tauri/
 - After a mutation, reload from the database (see the `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
 - `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.
 - `addItem(title, week, date, isPriority)` accepts an explicit optional priority flag. `DayCard` shows a priority toggle next to the add input on all todo pages; the undated weekly Priorities card passes `forcePriority` so new items are always priorities and cannot become orphaned.
-- `habitLog` stores one row per completed habit per local date. `habitData.ts` exposes per-day status (`getHabits`), all habits (`getAllHabits`), and range log entries (`getHabitLogs`) used by Habit Tracking; never derive history from page-local state.
+- `habitLog` stores one row per completed habit per local date. `habits.createdOn` is the local date the habit was created and `habits.stoppedOn` is the local date tracking stopped (exclusive; `NULL` while active). `getHabits(date)` only returns habits active on that date (`createdOn <= date` and `stoppedOn` null or after `date`), and Habit Tracking hides cells for dates outside a habit's lifetime. Stopping a habit from Today keeps its history; deleting it removes its `habitLog` rows too. `habitData.ts` exposes per-day status (`getHabits`), all habits (`getAllHabits`), and range log entries (`getHabitLogs`) used by Habit Tracking; never derive history from page-local state.
 
 ### Date rules
 
