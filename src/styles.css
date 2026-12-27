@@ -124,7 +124,38 @@ html[data-theme="christmas"] {
   --shelf-1:#f3ded9; --shelf-2:#e8cbc5; --wood-1:#c08a5c; --wood-2:#87552f; --wood-dark-1:#4f301c; --wood-dark-2:#2a180d;
   --shadow-faint:#9e223314; --shadow-soft:#2c1b1c33; --shadow-strong:#2c1b1c55; --backdrop:#2c1b1c70;
   --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+  --light-red:#e2554f; --light-gold:#f2cc63; --light-cream:#fff0c2; --light-green:#7fcf8b;
+  --light-wire:#123d28; --light-glow:#ffd97a55;
 }
+.christmas-lights { display:none; }
+html[data-theme="christmas"] .christmas-lights {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  position:relative; height:22px; margin:-12px 6px 0; padding:0 2px; pointer-events:none;
+}
+html[data-theme="christmas"] .christmas-lights::before {
+  content:""; position:absolute; left:0; right:0; top:0; height:8px;
+  border-bottom:2px solid var(--light-wire); border-radius:0 0 50% 50% / 0 0 100% 100%;
+}
+html[data-theme="christmas"] .christmas-lights i {
+  position:relative; display:block; flex:none; width:9px; height:12px;
+  border-radius:50% 50% 46% 46%; background:var(--light-red);
+  box-shadow:0 0 8px var(--light-glow);
+}
+html[data-theme="christmas"] .christmas-lights i::before {
+  content:""; position:absolute; top:-5px; left:50%; width:5px; height:5px;
+  margin-left:-2.5px; border-radius:2px; background:var(--light-wire);
+}
+html[data-theme="christmas"] .christmas-lights i:nth-child(4n+1) { background:var(--light-red); }
+html[data-theme="christmas"] .christmas-lights i:nth-child(4n+2) { background:var(--light-gold); }
+html[data-theme="christmas"] .christmas-lights i:nth-child(4n+3) { background:var(--light-cream); }
+html[data-theme="christmas"] .christmas-lights i:nth-child(4n) { background:var(--light-green); }
+html[data-theme="christmas"] .christmas-lights i:nth-child(1),
+html[data-theme="christmas"] .christmas-lights i:nth-child(7) { margin-top:3px; }
+html[data-theme="christmas"] .christmas-lights i:nth-child(2),
+html[data-theme="christmas"] .christmas-lights i:nth-child(6) { margin-top:6px; }
+html[data-theme="christmas"] .christmas-lights i:nth-child(3),
+html[data-theme="christmas"] .christmas-lights i:nth-child(5) { margin-top:8px; }
+html[data-theme="christmas"] .christmas-lights i:nth-child(4) { margin-top:9px; }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { font-family:"DM Sans",sans-serif; background:var(--blush); color:var(--ink); }
 h1,h2,h3 { font-family:Fraunces,serif; }

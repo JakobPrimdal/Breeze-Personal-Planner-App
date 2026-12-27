@@ -261,6 +261,9 @@ export default function App() {
       <div className="app">
         <nav>
           <h2>Breeze</h2>
+          <div className="christmas-lights" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
+          </div>
           {builtinPages.map((p) => {
             const dragging = dragItem?.kind === "builtin" && dragItem.id === p;
             const dropPos = dropTarget?.kind === "builtin" && dropTarget.id === p
