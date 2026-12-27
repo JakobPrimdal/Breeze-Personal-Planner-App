@@ -43,13 +43,17 @@ async function open() {
     notes TEXT NOT NULL DEFAULT '',
     isbn TEXT NOT NULL DEFAULT '',
     price REAL,
-    currency TEXT NOT NULL DEFAULT '')`);
+    currency TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '')`);
   const bookColumns = await db.select<{ name: string }[]>("PRAGMA table_info(books)");
   if (!bookColumns.some((c) => c.name === "series")) {
     await db.execute("ALTER TABLE books ADD COLUMN series TEXT NOT NULL DEFAULT ''");
   }
   if (!bookColumns.some((c) => c.name === "isbn")) {
     await db.execute("ALTER TABLE books ADD COLUMN isbn TEXT NOT NULL DEFAULT ''");
+  }
+  if (!bookColumns.some((c) => c.name === "description")) {
+    await db.execute("ALTER TABLE books ADD COLUMN description TEXT NOT NULL DEFAULT ''");
   }
   if (!bookColumns.some((c) => c.name === "price")) {
     await db.execute("ALTER TABLE books ADD COLUMN price REAL");

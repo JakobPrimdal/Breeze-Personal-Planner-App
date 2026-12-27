@@ -8,6 +8,7 @@ export interface IsbnLookupResult {
   author: string;
   pages: number | null;
   genre: string;
+  description: string;
   coverUrl: string | null;
   price: { amount: number; currency: string } | null;
   priceError: string;
@@ -20,9 +21,17 @@ interface GoogleBooksResponse {
       authors?: string[];
       pageCount?: number;
       categories?: string[];
+      description?: string;
       imageLinks?: { thumbnail?: string; smallThumbnail?: string };
     };
   }[];
+}
+
+// Google Books descriptions may contain simple HTML; keep just readable text.
+function cleanDescription(raw: string | undefined): string {
+  if (!raw) return "";
+  const doc = new DOMParser().parseFromString(raw, "text/html");
+  return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
 export function getGoogleBooksApiKey(): string {
@@ -90,6 +99,7 @@ export async function lookupBookByIsbn(rawIsbn: string): Promise<IsbnLookupResul
     author: (info.authors ?? []).map((a) => a.trim()).filter(Boolean).join(", "),
     pages: typeof info.pageCount === "number" && info.pageCount > 0 ? info.pageCount : null,
     genre: info.categories?.[0]?.trim() ?? "",
+    description: cleanDescription(info.description),
     coverUrl,
     price,
     priceError,

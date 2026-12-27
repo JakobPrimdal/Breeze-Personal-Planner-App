@@ -53,6 +53,12 @@ function BookDetail({ book, seed, onClose, onDelete }: {
               <div><dt>Avg. price</dt><dd>{formatPrice(book.price, book.currency)}</dd></div>
             )}
           </dl>
+          {book.description && (
+            <div className="book-description">
+              <h3>About this book</h3>
+              <p>{book.description}</p>
+            </div>
+          )}
           {book.notes && <blockquote className="book-notes">{book.notes}</blockquote>}
           <button type="button" className="btn-danger" onClick={onDelete}>Remove from library</button>
         </div>

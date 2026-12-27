@@ -22,6 +22,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
   const [notes, setNotes] = useState("");
   const [cover, setCover] = useState<string | null>(null);
   const [isbn, setIsbn] = useState("");
+  const [description, setDescription] = useState("");
   const [price, setPrice] = useState<{ amount: number; currency: string } | null>(null);
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupMessage, setLookupMessage] = useState("");
@@ -42,6 +43,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
       setAuthor(result.author);
       setPages(result.pages !== null ? String(result.pages) : "");
       setGenre(result.genre);
+      setDescription(result.description);
       setPrice(result.price);
       let coverNote = "";
       let nextCover: string | null = null;
@@ -113,6 +115,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
         isbn: isbn.trim(),
         price: price?.amount ?? null,
         currency: price?.currency ?? "",
+        description,
       });
       onSaved();
     } catch (err) {
