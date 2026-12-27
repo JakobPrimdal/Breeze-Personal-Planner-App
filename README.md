@@ -1,6 +1,6 @@
 # Breeze
 
-Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, goals, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required.
+Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required.
 
 > **Private to you.** Breeze is designed to work completely offline.
 
@@ -11,6 +11,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 - **Calendar** — a month calendar with to-dos shown on each day and a detail panel for the selected day's to-dos and habits.
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
 - **Vision Board** — upload a picture of your vision board and keep notes about it underneath, stored locally with your planner.
+- **Habit Tracking** — an overview of which habits were completed on which dates, viewed by day, week, month, or year with period navigation and a jump-to-now button.
 - **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves.
 - **Custom pages** — create your own pages from reusable components:
   - Today's to-dos
@@ -56,6 +57,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── calendar/           # CalendarView
 │   │   ├── goals/              # GoalsView, goalsData
 │   │   ├── visionBoard/        # VisionBoardView, visionBoardData
+│   │   ├── habits/             # HabitTrackerView
 │   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort
 │   │   └── custom/             # Custom page builder, data queries, and widget renderers
 │   └── assets/                 # Cat animation assets

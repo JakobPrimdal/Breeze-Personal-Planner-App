@@ -4,7 +4,7 @@ Guidance for agents working on this repository. Follow these rules for every cha
 
 ## Project overview
 
-Breeze (repo/package name `planner-app`) is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It has six built-in pages — **Today**, **This Week**, **Calendar**, **Goals**, **Vision Board**, and **My Library** — plus user-created **Custom pages** built from reusable components.
+Breeze (repo/package name `planner-app`) is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It has seven built-in pages — **Today**, **This Week**, **Calendar**, **Goals**, **Vision Board**, **Habit Tracking**, and **My Library** — plus user-created **Custom pages** built from reusable components.
 
 ### Commands
 
@@ -49,6 +49,7 @@ src/
     calendar/             CalendarView
     goals/                GoalsView, goals data (goalsData.ts)
     visionBoard/          VisionBoardView, visionBoardData.ts (picture + notes, single row)
+    habits/               HabitTrackerView (day/week/month/year habit completion overview)
     library/              LibraryView, BookForm, BookCover, LibraryCat, booksData.ts, shelfStyle.ts, bookSort.ts
     custom/               Custom pages: customPagesData.ts, components.ts, CustomComponent.tsx,
                           CustomPageForm.tsx, CustomPageView.tsx
@@ -76,7 +77,7 @@ src-tauri/
 - After a mutation, reload from the database (see the `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
 - `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.
 - `addItem(title, week, date, isPriority)` accepts an explicit optional priority flag. `DayCard` shows a priority toggle next to the add input on all todo pages; the undated weekly Priorities card passes `forcePriority` so new items are always priorities and cannot become orphaned.
-- `habitLog` stores one row per completed habit per local date.
+- `habitLog` stores one row per completed habit per local date. `habitData.ts` exposes per-day status (`getHabits`), all habits (`getAllHabits`), and range log entries (`getHabitLogs`) used by Habit Tracking; never derive history from page-local state.
 
 ### Date rules
 
