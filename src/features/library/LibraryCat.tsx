@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 // Cat sprites by carysaurus: https://carysaurus.itch.io/orange-tabby-sprites
 import { useEffect, useRef } from "react";
-import idleSheet from "../../assets/cat/OrangeTabby-Idle.png";
-import runSheet from "../../assets/cat/OrangeTabby-Run.png";
+import idleSheet from "../../assets/cats/orange-tabby/OrangeTabby-Idle.png";
+import runSheet from "../../assets/cats/orange-tabby/OrangeTabby-Run.png";
 
 const SIZE = 144; // 48px frames shown at 3x
 const SPEED = 55; // px per second
