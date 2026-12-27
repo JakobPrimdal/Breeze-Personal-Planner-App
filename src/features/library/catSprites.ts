@@ -76,14 +76,14 @@ function generatedCat(id: string, name: string, counts: FrameCounts): CatSprite 
     return { src: sprite(id, key), frames, fps };
   };
   const animations: CatAnimations = {
-    idle: animation("idle", 6)!,
-    walk: animation("walk", 9)!,
-    jump: animation("jump", 10),
-    happy: animation("happy", 6),
-    groom: animation("groom", 5),
-    look: animation("look", 5),
-    rest: animation("rest", 4),
-    blink: animation("blink", 5),
+    idle: animation("idle", 3)!,
+    walk: animation("walk", 4.5)!,
+    jump: animation("jump", 5),
+    happy: animation("happy", 3),
+    groom: animation("groom", 2.5),
+    look: animation("look", 2.5),
+    rest: animation("rest", 2),
+    blink: animation("blink", 2.5),
   };
   return {
     id,
