@@ -10,7 +10,18 @@ async function open() {
     date TEXT,
     isDone INTEGER NOT NULL DEFAULT 0,
     isPriority INTEGER NOT NULL DEFAULT 0)`);
-  await db.execute("CREATE TABLE IF NOT EXISTS habits (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)");
+  await db.execute(`CREATE TABLE IF NOT EXISTS habits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    createdOn TEXT NOT NULL DEFAULT '0000-01-01',
+    stoppedOn TEXT)`);
+  const habitColumns = await db.select<{ name: string }[]>("PRAGMA table_info(habits)");
+  if (!habitColumns.some((c) => c.name === "createdOn")) {
+    await db.execute("ALTER TABLE habits ADD COLUMN createdOn TEXT NOT NULL DEFAULT '0000-01-01'");
+  }
+  if (!habitColumns.some((c) => c.name === "stoppedOn")) {
+    await db.execute("ALTER TABLE habits ADD COLUMN stoppedOn TEXT");
+  }
   await db.execute("CREATE TABLE IF NOT EXISTS habitLog (habitId INTEGER NOT NULL, date TEXT NOT NULL, PRIMARY KEY (habitId, date))");
   await db.execute(`CREATE TABLE IF NOT EXISTS goals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

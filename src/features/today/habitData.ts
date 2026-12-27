@@ -1,16 +1,25 @@
 import { getDb } from "../../shared/db";
 
 export interface Habit { id: number; name: string; done: number }
-export interface HabitInfo { id: number; name: string }
+export interface HabitInfo {
+  id: number;
+  name: string;
+  createdOn: string; // local yyyy-mm-dd, inclusive
+  stoppedOn: string | null; // local yyyy-mm-dd, exclusive; null = still tracking
+}
 export interface HabitLogEntry { habitId: number; date: string }
 
 export async function getHabits(date: string) {
   return (await getDb()).select<Habit[]>(
-    "SELECT id, name, EXISTS(SELECT 1 FROM habitLog WHERE habitId = habits.id AND date = $1) AS done FROM habits ORDER BY id",
+    `SELECT id, name, EXISTS(SELECT 1 FROM habitLog WHERE habitId = habits.id AND date = $1) AS done
+       FROM habits
+      WHERE createdOn <= $1 AND (stoppedOn IS NULL OR stoppedOn > $1)
+      ORDER BY id`,
     [date]);
 }
 export async function getAllHabits() {
-  return (await getDb()).select<HabitInfo[]>("SELECT id, name FROM habits ORDER BY id");
+  return (await getDb()).select<HabitInfo[]>(
+    "SELECT id, name, createdOn, stoppedOn FROM habits ORDER BY id");
 }
 export async function getHabitLogs(from: string, to: string) {
   return (await getDb()).select<HabitLogEntry[]>(
@@ -28,14 +37,21 @@ export async function getHabitCounts(from: string, to: string) {
       GROUP BY l.date`,
     [from, to]);
 }
-export async function addHabit(name: string) {
-  await (await getDb()).execute("INSERT INTO habits (name) VALUES ($1)", [name]);
+export async function addHabit(name: string, date: string) {
+  await (await getDb()).execute(
+    "INSERT INTO habits (name, createdOn) VALUES ($1, $2)",
+    [name, date]);
 }
 export async function toggleHabit(h: Habit, date: string) {
   await (await getDb()).execute(
     h.done ? "DELETE FROM habitLog WHERE habitId = $1 AND date = $2"
            : "INSERT OR IGNORE INTO habitLog (habitId, date) VALUES ($1, $2)",
     [h.id, date]);
+}
+export async function stopHabit(id: number, date: string) {
+  await (await getDb()).execute(
+    "UPDATE habits SET stoppedOn = $1 WHERE id = $2 AND stoppedOn IS NULL",
+    [date, id]);
 }
 export async function deleteHabit(id: number) {
   const db = await getDb();

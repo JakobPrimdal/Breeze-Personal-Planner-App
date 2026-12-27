@@ -33,7 +33,7 @@ export default function HabitsCard({ date, onChanged, onSummary }: {
           </li>
         ))}
       </ul>
-      <form onSubmit={(e) => { e.preventDefault(); if (habit.trim()) run(addHabit(habit.trim())); setHabit(""); }}>
+      <form onSubmit={(e) => { e.preventDefault(); if (habit.trim()) run(addHabit(habit.trim(), date)); setHabit(""); }}>
         <input value={habit} onChange={(e) => setHabit(e.target.value)} placeholder="+ Add habit" aria-label="Add habit" />
       </form>
     </section>
