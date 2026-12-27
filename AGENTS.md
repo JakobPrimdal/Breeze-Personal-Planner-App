@@ -87,6 +87,7 @@ src-tauri/
 ### UI rules
 
 - Reuse existing components (e.g. `DayCard`, `Donut`, `BookCover`, `HabitsCard`) and the existing visual language: Fraunces headings, DM Sans body, Allura script accents, and the CSS variables in `styles.css`. Prefer reusing existing components/data modules before adding new ones.
+- Today's day stepper moves the selected local day one day at a time (no date picker), with an optional jump back to today when viewing another day; the date line, week strip, to-do donut/list, and HabitsCard/donut all follow the selected day.
 - Keep styles in `src/styles.css` consistent with the existing classes; there is no CSS framework or UI library.
 - Never hardcode colors in components or new CSS rules. Use the semantic CSS variables (`--blush`, `--paper`, `--pink`, `--plum`, `--gold`, `--brand`, `--ink`, `--muted`, `--surface-2`, `--line`, `--shelf-*`, `--wood-*`, `--wood-dark-*`, shadows, etc.) so every color scheme works everywhere.
 - Color schemes are applied via `document.documentElement.dataset.theme = id`. To add a theme, add it to `src/shared/theme.ts` and add a matching `html[data-theme="<id>"]` variable block in `src/styles.css` defining the full variable set (including the shelf and wood variables). The user's chosen scheme is persisted locally in `localStorage` under `planner-color-scheme` (it is a UI preference, not planner data).
