@@ -62,6 +62,13 @@ async function open() {
     await db.execute("ALTER TABLE books ADD COLUMN currency TEXT NOT NULL DEFAULT ''");
   }
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
+  await db.execute(`CREATE TABLE IF NOT EXISTS meals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    mealType TEXT NOT NULL CHECK (mealType IN ('breakfast', 'lunch', 'dinner', 'snack')),
+    text TEXT NOT NULL DEFAULT '',
+    UNIQUE (date, mealType))`);
+  await db.execute("CREATE INDEX IF NOT EXISTS meals_date ON meals (date)");
   await db.execute(`CREATE TABLE IF NOT EXISTS usageStreak (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     days INTEGER NOT NULL DEFAULT 0,
