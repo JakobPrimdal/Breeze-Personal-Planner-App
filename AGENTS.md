@@ -4,7 +4,7 @@ Guidance for agents working on this repository. Follow these rules for every cha
 
 ## Project overview
 
-Breeze (repo/package name `planner-app`) is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It has five built-in pages — **Today**, **This Week**, **Calendar**, **Goals**, and **My Library** — plus user-created **Custom pages** built from reusable components.
+Breeze (repo/package name `planner-app`) is a local desktop planner built with Tauri 2, React 18, TypeScript, Vite, and SQLite (via `@tauri-apps/plugin-sql`). It has six built-in pages — **Today**, **This Week**, **Calendar**, **Goals**, **Vision Board**, and **My Library** — plus user-created **Custom pages** built from reusable components.
 
 ### Commands
 
@@ -48,6 +48,7 @@ src/
     week/                 WeekView, DayCard, items data (weekData.ts)
     calendar/             CalendarView
     goals/                GoalsView, goals data (goalsData.ts)
+    visionBoard/          VisionBoardView, visionBoardData.ts (picture + notes, single row)
     library/              LibraryView, BookForm, BookCover, LibraryCat, booksData.ts, shelfStyle.ts, bookSort.ts
     custom/               Custom pages: customPagesData.ts, components.ts, CustomComponent.tsx,
                           CustomPageForm.tsx, CustomPageView.tsx
@@ -62,13 +63,14 @@ src-tauri/
 ### Data layer rules
 
 - SQLite is the single source of truth. All pages must read and write the same tables and shared data modules so data stays consistent across pages.
-- The schema is defined in `src/shared/db.ts`: `items`, `habits`, `habitLog`, `goals`, `books`, `customPages`, and `customPageComponents`. Do not create page-specific copies of this data or duplicate database connections; always use `getDb()`.
+- The schema is defined in `src/shared/db.ts`: `items`, `habits`, `habitLog`, `goals`, `books`, `visionBoard`, `customPages`, and `customPageComponents`. Do not create page-specific copies of this data or duplicate database connections; always use `getDb()`.
 - Keep schema changes in `src/shared/db.ts` with idempotent `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` statements. Preserve compatibility with existing local databases; add tables/columns non-destructively.
-- Put item queries/mutations in `src/features/week/weekData.ts`, habit queries/mutations in `src/features/today/habitData.ts`, goal queries/mutations in `src/features/goals/goalsData.ts`, book queries/mutations in `src/features/library/booksData.ts`, and custom-page queries/mutations in `src/features/custom/customPagesData.ts` (or import/re-export from them). Add new shared queries there rather than writing ad-hoc SQL inside views.
+- Put item queries/mutations in `src/features/week/weekData.ts`, habit queries/mutations in `src/features/today/habitData.ts`, goal queries/mutations in `src/features/goals/goalsData.ts`, vision board queries/mutations in `src/features/visionBoard/visionBoardData.ts`, book queries/mutations in `src/features/library/booksData.ts`, and custom-page queries/mutations in `src/features/custom/customPagesData.ts` (or import/re-export from them). Add new shared queries there rather than writing ad-hoc SQL inside views.
 - When inserting a row and needing its new ID, use `result.lastInsertId` from `db.execute()`. Do **not** use `SELECT last_insert_rowid()` — it can execute on a different pooled SQLite connection and return the wrong ID.
 - Custom pages are stored in SQLite. Page and component ordering use the `position` columns. New predefined components must be registered in `src/features/custom/components.ts` (typed by `CustomComponentId` — avoid untyped raw component strings) **and** implemented in `CustomComponent.tsx`. Custom page widgets should reuse existing feature components/data modules (e.g. `DayCard`, `Donut`, `BookCover`, `HabitsCard`) and reload from SQLite after mutations.
 - Goals have a `scope` (`day`, `month`, or `year`) and a matching local `period` key: `key(date)` (`yyyy-mm-dd`), `monthKey(date)` (`yyyy-mm`), or `yearKey(date)` (`yyyy`). Use the helpers in `src/shared/dates.ts` so goals bucket correctly by local day, month, and year.
 - Books store their cover image as a resized local data URL in `books.cover` (no filesystem/network storage) so the SQLite file stays self-contained. `books.finished` is a local `yyyy-mm-dd` key; parse it with `fromKey()` rather than UTC date parsing. `books.series` is an optional string (`''` means no series); existing databases are migrated in `db.ts` by adding the column when missing.
+- The vision board stores one picture and its notes in the singleton `visionBoard` row (`id = 1`). The picture is resized and stored as a local data URL in `visionBoard.image` (nullable); `visionBoard.notes` holds the text shown underneath it. Save both fields together so unsaved notes are preserved when the picture changes.
 - Library shelf layout is derived from `getLibraryShelves()` in `src/features/library/bookSort.ts`, so shelves are automatically added/removed when sorting changes. Default sort is newest added (`id DESC`), finished sort is newest finished first, and series sort groups one series per shelf A–Z with books ordered by earliest finished date first; books without a series each get their own shelf. Long series wrap onto additional shelf rows.
 - After a mutation, reload from the database (see the `run`/`load` pattern in the views). Do not keep page-local state that can drift from other pages.
 - `items.week` is the Monday of the item's week (`yyyy-mm-dd`). For a dated item, `week` must always be `key(monday(date))`. `date = null` means an undated weekly priority. `isDone` and `isPriority` are SQLite integers (`0`/`1`), not booleans.

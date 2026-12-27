@@ -10,6 +10,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 - **This Week** — weekly priorities plus a day-by-day planner for the current week, with to-dos, priorities, and quick add.
 - **Calendar** — a month calendar with to-dos shown on each day and a detail panel for the selected day's to-dos and habits.
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
+- **Vision Board** — upload a picture of your vision board and keep notes about it underneath, stored locally with your planner.
 - **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves.
 - **Custom pages** — create your own pages from reusable components:
   - Today's to-dos
@@ -54,6 +55,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── week/               # WeekView, DayCard, weekData
 │   │   ├── calendar/           # CalendarView
 │   │   ├── goals/              # GoalsView, goalsData
+│   │   ├── visionBoard/        # VisionBoardView, visionBoardData
 │   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort
 │   │   └── custom/             # Custom page builder, data queries, and widget renderers
 │   └── assets/                 # Cat animation assets
@@ -69,11 +71,11 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 ### Data layer
 
 - SQLite is the single source of truth for planner data.
-- The schema in `src/shared/db.ts` defines `items`, `habits`, `habitLog`, `goals`, `books`, `customPages`, and `customPageComponents`.
-- Each feature owns its queries and mutations in a dedicated data module (`weekData.ts`, `habitData.ts`, `goalsData.ts`, `booksData.ts`, `customPagesData.ts`).
+- The schema in `src/shared/db.ts` defines `items`, `habits`, `habitLog`, `goals`, `books`, `visionBoard`, `customPages`, and `customPageComponents`.
+- Each feature owns its queries and mutations in a dedicated data module (`weekData.ts`, `habitData.ts`, `goalsData.ts`, `booksData.ts`, `visionBoardData.ts`, `customPagesData.ts`).
 - Components reload data from the database after mutations instead of keeping long-lived local copies that could drift between pages.
 - Dates are handled with local-date helpers in `src/shared/dates.ts` rather than UTC conversions, so day boundaries stay correct in local time zones.
-- Book cover images are resized and stored as local data URLs inside SQLite, keeping the database self-contained.
+- Book cover images and the vision board picture are resized and stored as local data URLs inside SQLite, keeping the database self-contained.
 - UI preferences (selected color scheme, shelf style, and book sort order) are stored in `localStorage`; planner content stays in SQLite.
 
 ### UI and styling
