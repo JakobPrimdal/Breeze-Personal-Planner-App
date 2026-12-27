@@ -109,7 +109,16 @@ export async function lookupBookByIsbn(rawIsbn: string): Promise<IsbnLookupResul
 export async function downloadCoverDataUrl(url: string): Promise<string> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Cover download failed (${res.status})`);
+  const headerType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (headerType && !headerType.startsWith("image/")) throw new Error("Cover was not an image");
   const blob = await res.blob();
-  if (!blob.type.startsWith("image/")) throw new Error("Cover was not an image");
-  return shrinkImage(blob);
+  const blobType = blob.type.toLowerCase();
+  if (blobType && !blobType.startsWith("image/")) throw new Error("Cover was not an image");
+  // The Tauri HTTP response can lose its MIME type on the blob; restore it
+  // from the response header so the image data URL decodes correctly.
+  const type = headerType.startsWith("image/") ? headerType
+    : blobType.startsWith("image/") ? blobType
+      : "image/jpeg";
+  const imageBlob = blob.type === type ? blob : new Blob([blob], { type });
+  return shrinkImage(imageBlob);
 }
