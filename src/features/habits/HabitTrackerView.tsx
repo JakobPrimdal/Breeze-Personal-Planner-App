@@ -74,17 +74,22 @@ interface Column {
   key: string;
   label: string;
   title: string;
+  start: string;
+  end: string;
 }
 
 function columnsFor(scope: Scope, anchor: Date): Column[] {
   if (scope === "year") {
     const year = anchor.getFullYear();
     return Array.from({ length: 12 }, (_, month) => {
-      const d = new Date(year, month, 1);
+      const first = new Date(year, month, 1);
+      const last = new Date(year, month + 1, 0);
       return {
-        key: monthKey(d),
-        label: d.toLocaleDateString("en-US", { month: "short" }),
-        title: d.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        key: monthKey(first),
+        label: first.toLocaleDateString("en-US", { month: "short" }),
+        title: first.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        start: key(first),
+        end: key(last),
       };
     });
   }
@@ -99,12 +104,16 @@ function columnsFor(scope: Scope, anchor: Date): Column[] {
         title: d.toLocaleDateString("en-US", {
           weekday: "long", month: "long", day: "numeric", year: "numeric",
         }),
+        start: date,
+        end: date,
       });
     } else if (scope === "week") {
       columns.push({
         key: date,
         label: d.toLocaleDateString("en-US", { weekday: "short" }),
         title: d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }),
+        start: date,
+        end: date,
       });
     } else {
       columns.push({
@@ -113,10 +122,17 @@ function columnsFor(scope: Scope, anchor: Date): Column[] {
         title: d.toLocaleDateString("en-US", {
           weekday: "long", month: "long", day: "numeric", year: "numeric",
         }),
+        start: date,
+        end: date,
       });
     }
   }
   return columns;
+}
+
+function existsInColumn(habit: HabitInfo, column: Column) {
+  return habit.createdOn <= column.end
+    && (!habit.stoppedOn || habit.stoppedOn > column.start);
 }
 
 export default function HabitTrackerView() {
@@ -152,6 +168,21 @@ export default function HabitTrackerView() {
     return counts;
   }, [logs, scope]);
 
+  const visibleHabits = useMemo(
+    () => habits.filter((h) => h.createdOn <= to && (!h.stoppedOn || h.stoppedOn > from)),
+    [habits, from, to]);
+
+  const completedCount = useMemo(() => {
+    let total = 0;
+    for (const habit of visibleHabits) {
+      for (const col of columns) {
+        if (!existsInColumn(habit, col)) continue;
+        total += tally.get(`${habit.id}|${col.key}`) ?? 0;
+      }
+    }
+    return total;
+  }, [visibleHabits, columns, tally]);
+
   const move = (dir: number) => setAnchor(shift(scope, anchor, dir));
   const jumpToNow = () => setAnchor(localToday());
   const pickScope = (next: Scope) => setScope(next);
@@ -182,14 +213,18 @@ export default function HabitTrackerView() {
       <section className="card habit-history-card">
         <header>
           <h3>Completed habits</h3>
-          <span>{logs.length} completed</span>
+          <span>{completedCount} completed</span>
         </header>
-        {scope === "year" && habits.length > 0 && (
+        {scope === "year" && visibleHabits.length > 0 && (
           <p className="hint habit-history-hint">
             Each number is how many days that habit was completed in the month.
           </p>
         )}
-        {habits.length ? (
+        {habits.length === 0 ? (
+          <p className="hint">No habits yet. Add some on Today to start tracking.</p>
+        ) : visibleHabits.length === 0 ? (
+          <p className="hint">No habits were tracked during this period.</p>
+        ) : (
           <div className="habit-history-scroll">
             <table className="habit-history-table">
               <thead>
@@ -201,10 +236,17 @@ export default function HabitTrackerView() {
                 </tr>
               </thead>
               <tbody>
-                {habits.map((habit) => (
+                {visibleHabits.map((habit) => (
                   <tr key={habit.id}>
                     <th scope="row">{habit.name}</th>
                     {columns.map((col) => {
+                      if (!existsInColumn(habit, col)) {
+                        const missingLabel = `${habit.name}: not tracked in ${col.title}`;
+                        return (
+                          <td key={col.key} className="habit-history-inactive"
+                            aria-label={missingLabel} title={missingLabel} />
+                        );
+                      }
                       const count = tally.get(`${habit.id}|${col.key}`) ?? 0;
                       const done = count > 0;
                       const cellLabel = scope === "year"
@@ -230,8 +272,6 @@ export default function HabitTrackerView() {
               </tbody>
             </table>
           </div>
-        ) : (
-          <p className="hint">No habits yet. Add some on Today to start tracking.</p>
         )}
       </section>
     </>
