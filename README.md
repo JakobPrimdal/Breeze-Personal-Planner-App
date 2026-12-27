@@ -6,7 +6,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 
 ## Features
 
-- **Today** — a friendly daily overview with a greeting, week strip, progress donut, today's to-dos, and a habits checklist.
+- **Today** — a friendly daily overview with a greeting, week strip, progress donut, day streak counter, today's to-dos, and a habits checklist.
 - **This Week** — weekly priorities plus a day-by-day planner for the current week, with to-dos, priorities, and quick add.
 - **Calendar** — a month calendar with to-dos shown on each day and a detail panel for the selected day's to-dos and habits.
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
@@ -51,7 +51,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── SettingsMenu.tsx    # Sidebar settings popover
 │   │   └── NavIcon.tsx         # Inline SVG navigation icons
 │   ├── features/
-│   │   ├── today/              # TodayView, HabitsCard, habitData, Donut
+│   │   ├── today/              # TodayView, HabitsCard, habitData, streakData, Donut
 │   │   ├── week/               # WeekView, DayCard, weekData
 │   │   ├── calendar/           # CalendarView
 │   │   ├── goals/              # GoalsView, goalsData
@@ -71,8 +71,8 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 ### Data layer
 
 - SQLite is the single source of truth for planner data.
-- The schema in `src/shared/db.ts` defines `items`, `habits`, `habitLog`, `goals`, `books`, `visionBoard`, `customPages`, and `customPageComponents`.
-- Each feature owns its queries and mutations in a dedicated data module (`weekData.ts`, `habitData.ts`, `goalsData.ts`, `booksData.ts`, `visionBoardData.ts`, `customPagesData.ts`).
+- The schema in `src/shared/db.ts` defines `items`, `habits`, `habitLog`, `goals`, `books`, `usageStreak`, `visionBoard`, `customPages`, and `customPageComponents`.
+- Each feature owns its queries and mutations in a dedicated data module (`weekData.ts`, `habitData.ts`, `streakData.ts`, `goalsData.ts`, `booksData.ts`, `visionBoardData.ts`, `customPagesData.ts`).
 - Components reload data from the database after mutations instead of keeping long-lived local copies that could drift between pages.
 - Dates are handled with local-date helpers in `src/shared/dates.ts` rather than UTC conversions, so day boundaries stay correct in local time zones.
 - Book cover images and the vision board picture are resized and stored as local data URLs inside SQLite, keeping the database self-contained.
