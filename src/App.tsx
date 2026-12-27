@@ -322,7 +322,7 @@ export default function App() {
               onShowLibraryCountChange={setShowLibraryCount} />
             <small>Private to you</small>
             <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
-              Version 0.1
+              Version v. 1.0
             </small>
           </div>
         </nav>
