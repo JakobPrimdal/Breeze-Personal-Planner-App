@@ -249,6 +249,13 @@ export default function MealsView() {
   const jumpToNow = () => setAnchor(localToday());
   const pickScope = (next: Scope) => setScope(next);
 
+  const today = localToday();
+  const isCurrentPeriod = scope === "day"
+    ? key(anchor) === key(today)
+    : scope === "week"
+      ? key(monday(anchor)) === key(monday(today))
+      : anchor.getFullYear() === today.getFullYear() && anchor.getMonth() === today.getMonth();
+
   return (
     <>
       <span className="script">what's cooking</span>
@@ -269,7 +276,9 @@ export default function MealsView() {
         <button aria-label={`Previous ${scope}`} onClick={() => move(-1)}>‹</button>
         <strong>{labelOf(scope, anchor)}</strong>
         <button aria-label={`Next ${scope}`} onClick={() => move(1)}>›</button>
-        <button className="pill" onClick={jumpToNow}>{jumpLabel(scope)}</button>
+        {!isCurrentPeriod && (
+          <button className="pill" onClick={jumpToNow}>{jumpLabel(scope)}</button>
+        )}
       </div>
 
       {scope === "day" ? (
