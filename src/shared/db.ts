@@ -35,6 +35,10 @@ async function open() {
     await db.execute("ALTER TABLE books ADD COLUMN series TEXT NOT NULL DEFAULT ''");
   }
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
+  await db.execute(`CREATE TABLE IF NOT EXISTS visionBoard (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    image TEXT,
+    notes TEXT NOT NULL DEFAULT '')`);
   await db.execute(`CREATE TABLE IF NOT EXISTS customPages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
