@@ -299,7 +299,7 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .custom-library-book .book-cover { width:100%; max-width:78px; margin:0 auto; }
 .custom-library-book strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:var(--plum); font-size:11.5px; line-height:1.25; overflow-wrap:anywhere; }
 .custom-library-book span { overflow:hidden; color:var(--muted); font-size:10.5px; text-overflow:ellipsis; white-space:nowrap; }
-.vision-board-card { display:flex; flex-direction:column; gap:16px; max-width:980px; min-height:0; padding:18px; }
+.vision-board-card { display:flex; flex-direction:column; gap:16px; width:100%; max-width:980px; min-height:0; margin:0 auto; padding:18px; }
 .vision-board-frame { display:flex; align-items:center; justify-content:center; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--blush); }
 .vision-board-frame img { display:block; max-width:100%; max-height:66vh; border-radius:8px; box-shadow:0 8px 22px var(--shadow-soft); object-fit:contain; }
 .vision-board-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:300px; padding:32px 20px; border:2px dashed var(--line); border-radius:14px; background:var(--blush); color:var(--muted); text-align:center; }
