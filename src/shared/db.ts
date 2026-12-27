@@ -40,10 +40,22 @@ async function open() {
     rating INTEGER NOT NULL DEFAULT 0,
     genre TEXT NOT NULL DEFAULT '',
     pages INTEGER,
-    notes TEXT NOT NULL DEFAULT '')`);
+    notes TEXT NOT NULL DEFAULT '',
+    isbn TEXT NOT NULL DEFAULT '',
+    price REAL,
+    currency TEXT NOT NULL DEFAULT '')`);
   const bookColumns = await db.select<{ name: string }[]>("PRAGMA table_info(books)");
   if (!bookColumns.some((c) => c.name === "series")) {
     await db.execute("ALTER TABLE books ADD COLUMN series TEXT NOT NULL DEFAULT ''");
+  }
+  if (!bookColumns.some((c) => c.name === "isbn")) {
+    await db.execute("ALTER TABLE books ADD COLUMN isbn TEXT NOT NULL DEFAULT ''");
+  }
+  if (!bookColumns.some((c) => c.name === "price")) {
+    await db.execute("ALTER TABLE books ADD COLUMN price REAL");
+  }
+  if (!bookColumns.some((c) => c.name === "currency")) {
+    await db.execute("ALTER TABLE books ADD COLUMN currency TEXT NOT NULL DEFAULT ''");
   }
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
   await db.execute(`CREATE TABLE IF NOT EXISTS usageStreak (

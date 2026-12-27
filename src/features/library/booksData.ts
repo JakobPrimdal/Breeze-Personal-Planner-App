@@ -11,6 +11,9 @@ export interface Book {
   genre: string;
   pages: number | null;
   notes: string;
+  isbn: string;
+  price: number | null; // listing price returned by Google Books
+  currency: string; // ISO currency code for price, '' when no price
 }
 
 export type NewBook = Omit<Book, "id">;
@@ -20,9 +23,10 @@ export async function getBooks() {
 }
 export async function addBook(b: NewBook) {
   await (await getDb()).execute(
-    `INSERT INTO books (title, author, cover, finished, rating, genre, pages, notes, series)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [b.title, b.author, b.cover, b.finished, b.rating, b.genre, b.pages, b.notes, b.series]);
+    `INSERT INTO books (title, author, cover, finished, rating, genre, pages, notes, series, isbn, price, currency)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [b.title, b.author, b.cover, b.finished, b.rating, b.genre, b.pages, b.notes, b.series,
+      b.isbn, b.price, b.currency]);
 }
 export async function deleteBook(id: number) {
   await (await getDb()).execute("DELETE FROM books WHERE id = $1", [id]);

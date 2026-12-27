@@ -13,6 +13,7 @@ import SettingsMenu from "./shared/SettingsMenu";
 import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
 import { getStoredNavOrder, saveNavOrder } from "./shared/navOrder";
 import { getStoredShelfStyle, saveShelfStyle, type ShelfStyle } from "./features/library/shelfStyle";
+import { getStoredShowLibraryValue, saveShowLibraryValue } from "./features/library/libraryValue";
 import CustomPageView from "./features/custom/CustomPageView";
 import CustomPageForm from "./features/custom/CustomPageForm";
 import type { CustomComponentId } from "./features/custom/components";
@@ -64,6 +65,8 @@ export default function App() {
   useEffect(() => { applyTheme(theme); }, [theme]);
   const [shelfStyle, setShelfStyle] = useState<ShelfStyle>(() => getStoredShelfStyle());
   useEffect(() => { saveShelfStyle(shelfStyle); }, [shelfStyle]);
+  const [showLibraryValue, setShowLibraryValue] = useState<boolean>(() => getStoredShowLibraryValue());
+  useEffect(() => { saveShowLibraryValue(showLibraryValue); }, [showLibraryValue]);
   const [usageDays, setUsageDays] = useState<number | null>(null);
   const [usageError, setUsageError] = useState("");
   const recordedDate = useRef("");
@@ -304,7 +307,10 @@ export default function App() {
           <div className="nav-bottom">
             <SettingsMenu theme={theme} onChange={setTheme}
               showShelfStyle={page === "My Library"}
-              shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle} />
+              shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle}
+              showLibraryValueToggle={page === "My Library"}
+              showLibraryValue={showLibraryValue}
+              onShowLibraryValueChange={setShowLibraryValue} />
             <small>Private to you</small>
             <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
               Version 0.1
@@ -319,7 +325,7 @@ export default function App() {
             : page === "Goals" ? <GoalsView />
             : page === "Vision Board" ? <VisionBoardView />
             : page === "Habit Tracking" ? <HabitTrackerView />
-            : page === "My Library" ? <LibraryView shelfStyle={shelfStyle} />
+            : page === "My Library" ? <LibraryView shelfStyle={shelfStyle} showValue={showLibraryValue} />
             : activeCustomPage ? (
               <CustomPageView page={activeCustomPage}
                 onEdit={() => setPageForm({ page: activeCustomPage })}

@@ -8,6 +8,9 @@ interface Props {
   showShelfStyle?: boolean;
   shelfStyle?: ShelfStyle;
   onShelfStyleChange?: (style: ShelfStyle) => void;
+  showLibraryValueToggle?: boolean;
+  showLibraryValue?: boolean;
+  onShowLibraryValueChange?: (show: boolean) => void;
 }
 
 function ThemeOptions({ options, theme, onChange }: {
@@ -37,6 +40,9 @@ export default function SettingsMenu({
   showShelfStyle = false,
   shelfStyle,
   onShelfStyleChange,
+  showLibraryValueToggle = false,
+  showLibraryValue = false,
+  onShowLibraryValueChange,
 }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -86,6 +92,16 @@ export default function SettingsMenu({
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+          {showLibraryValueToggle && onShowLibraryValueChange && (
+            <div className="settings-section">
+              <div className="settings-title">Library value</div>
+              <label className="settings-check">
+                <input type="checkbox" checked={showLibraryValue}
+                  onChange={(e) => onShowLibraryValueChange(e.target.checked)} />
+                <span>Show estimated library value</span>
+              </label>
             </div>
           )}
         </div>

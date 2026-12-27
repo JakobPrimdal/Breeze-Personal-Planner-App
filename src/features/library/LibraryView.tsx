@@ -5,6 +5,7 @@ import BookCover from "./BookCover";
 import BookForm from "./BookForm";
 import LibraryCat from "./LibraryCat";
 import type { ShelfStyle } from "./shelfStyle";
+import { formatPrice, getLibraryValueTotals } from "./libraryValue";
 import {
   bookSorts,
   getLibraryShelves,
@@ -47,6 +48,10 @@ function BookDetail({ book, seed, onClose, onDelete }: {
             {book.series && <div><dt>Series</dt><dd>{book.series}</dd></div>}
             {book.genre && <div><dt>Genre</dt><dd>{book.genre}</dd></div>}
             {book.pages != null && <div><dt>Pages</dt><dd>{book.pages}</dd></div>}
+            {book.isbn && <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>}
+            {book.price != null && book.currency && (
+              <div><dt>List price</dt><dd>{formatPrice(book.price, book.currency)}</dd></div>
+            )}
           </dl>
           {book.notes && <blockquote className="book-notes">{book.notes}</blockquote>}
           <button type="button" className="btn-danger" onClick={onDelete}>Remove from library</button>
@@ -56,7 +61,10 @@ function BookDetail({ book, seed, onClose, onDelete }: {
   );
 }
 
-export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) {
+export default function LibraryView({ shelfStyle, showValue }: {
+  shelfStyle: ShelfStyle;
+  showValue: boolean;
+}) {
   const [books, setBooks] = useState<Book[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
@@ -90,6 +98,7 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
   // removes shelves automatically.
   const shelves = getLibraryShelves(books, sort);
   const seeds = new Map(books.map((book, i) => [book.id, i]));
+  const valueTotals = getLibraryValueTotals(books);
 
   return (
     <>
@@ -104,17 +113,29 @@ export default function LibraryView({ shelfStyle }: { shelfStyle: ShelfStyle }) 
                 : "Every book you finish earns a spot on the shelf."}
             </p>
           </div>
-          <div className="library-head-actions">
-            <label className="sort-control">
-              <span>Sort by</span>
-              <select value={sort} aria-label="Sort books by"
-                onChange={(e) => setSort(e.target.value as BookSort)}>
-                {bookSorts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </label>
-            <button type="button" className="btn-primary" onClick={() => setShowForm((v) => !v)}>
-              {showForm ? "Close" : "+ Add book"}
-            </button>
+          <div className="library-head-side">
+            {showValue && (
+              <div className="library-value" title="Based on the list prices saved with your books">
+                <span>Estimated value</span>
+                <strong>
+                  {valueTotals.length
+                    ? valueTotals.map((t) => formatPrice(t.total, t.currency)).join(" · ")
+                    : "No prices yet"}
+                </strong>
+              </div>
+            )}
+            <div className="library-head-actions">
+              <label className="sort-control">
+                <span>Sort by</span>
+                <select value={sort} aria-label="Sort books by"
+                  onChange={(e) => setSort(e.target.value as BookSort)}>
+                  {bookSorts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </label>
+              <button type="button" className="btn-primary" onClick={() => setShowForm((v) => !v)}>
+                {showForm ? "Close" : "+ Add book"}
+              </button>
+            </div>
           </div>
         </div>
         {error && <p role="alert">{error}</p>}

@@ -1,40 +1,14 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { key } from "../../shared/dates";
 import type { NewBook } from "./booksData";
+import { downloadCoverDataUrl, lookupBookByIsbn } from "./googleBooks";
+import { formatPrice } from "./libraryValue";
+import { shrinkImage } from "./image";
 
 interface Props {
   onAdd: (book: NewBook) => Promise<void>;
   onSaved: () => void;
   onCancel: () => void;
-}
-
-// Read the chosen picture, shrink it and return a local data URL
-function shrinkImage(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error("Could not read the file"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Not a valid image"));
-      img.onload = () => {
-        const maxW = 360, maxH = 540;
-        const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
-        const w = Math.max(1, Math.round(img.naturalWidth * scale));
-        const h = Math.max(1, Math.round(img.naturalHeight * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) { reject(new Error("Could not process the image")); return; }
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
@@ -47,9 +21,49 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
   const [rating, setRating] = useState(0);
   const [notes, setNotes] = useState("");
   const [cover, setCover] = useState<string | null>(null);
+  const [isbn, setIsbn] = useState("");
+  const [price, setPrice] = useState<{ amount: number; currency: string } | null>(null);
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupMessage, setLookupMessage] = useState("");
+  const [lookupError, setLookupError] = useState("");
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const lookup = async () => {
+    if (!isbn.trim()) { setLookupError("Please enter an ISBN first."); return; }
+    setLookupBusy(true);
+    setLookupError("");
+    setLookupMessage("");
+    try {
+      const result = await lookupBookByIsbn(isbn);
+      setIsbn(result.isbn);
+      setTitle(result.title);
+      setAuthor(result.author);
+      setPages(result.pages !== null ? String(result.pages) : "");
+      setGenre(result.genre);
+      setPrice(result.price);
+      let coverNote = "";
+      let nextCover: string | null = null;
+      if (result.coverUrl) {
+        try {
+          nextCover = await downloadCoverDataUrl(result.coverUrl);
+        } catch {
+          coverNote = " The cover picture could not be downloaded.";
+        }
+      }
+      setCover(nextCover);
+      const priceNote = result.price
+        ? ` List price ${formatPrice(result.price.amount, result.price.currency)}.`
+        : " No list price was returned.";
+      setLookupMessage(`Found “${result.title}”.${priceNote}${coverNote}`);
+      setFormError("");
+    } catch (err) {
+      setLookupError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLookupBusy(false);
+    }
+  };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -94,6 +108,9 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
         genre: genre.trim(),
         pages: pageCount,
         notes: notes.trim(),
+        isbn: isbn.trim(),
+        price: price?.amount ?? null,
+        currency: price?.currency ?? "",
       });
       onSaved();
     } catch (err) {
@@ -104,6 +121,26 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
 
   return (
     <form className="book-form" onSubmit={submit}>
+      <div className="isbn-lookup">
+        <label className="field isbn-field">
+          <span>ISBN <em>(optional — look up title, cover &amp; list price)</em></span>
+          <input value={isbn} onChange={(e) => {
+            setIsbn(e.target.value);
+            setLookupError("");
+            setLookupMessage("");
+          }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") { e.preventDefault(); void lookup(); }
+            }}
+            placeholder="e.g. 9780131103627" inputMode="numeric" />
+        </label>
+        <button type="button" className="btn-secondary" onClick={() => void lookup()}
+          disabled={lookupBusy || !isbn.trim()}>
+          {lookupBusy ? "Looking up…" : "Look up ISBN"}
+        </button>
+      </div>
+      {lookupError && <p className="form-error" role="alert">{lookupError}</p>}
+      {lookupMessage && <p className="form-note" role="status">{lookupMessage}</p>}
       <div className="book-form-grid">
         <label className="field">
           <span>Title</span>
