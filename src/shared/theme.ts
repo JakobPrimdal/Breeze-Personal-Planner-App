@@ -1,4 +1,6 @@
-export type ThemeId = "rose" | "ocean" | "forest" | "lavender" | "sunset" | "buttercup" | "midnight";
+export type ThemeId =
+  | "rose" | "ocean" | "forest" | "lavender" | "sunset" | "buttercup" | "midnight"
+  | "spring" | "summer" | "fall" | "christmas";
 
 export interface ThemeOption {
   id: ThemeId;
@@ -16,12 +18,21 @@ export const themes: ThemeOption[] = [
   { id: "midnight", name: "Midnight", swatch: ["#3b2f63", "#13111b", "#d8b4f0"] },
 ];
 
+export const seasonalThemes: ThemeOption[] = [
+  { id: "spring", name: "Spring", swatch: ["#3f7d4f", "#eef7e8", "#f8d7e3"] },
+  { id: "summer", name: "Summer", swatch: ["#0e6b74", "#e2f4f4", "#ffd5c2"] },
+  { id: "fall", name: "Fall", swatch: ["#8a3f1d", "#f7e6d2", "#e8b95c"] },
+  { id: "christmas", name: "Christmas", swatch: ["#1e5b3e", "#f9ece8", "#9e2233"] },
+];
+
+const allThemes = [...themes, ...seasonalThemes];
+
 const STORAGE_KEY = "planner-color-scheme";
 
 export function getStoredTheme(): ThemeId {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (themes.some((t) => t.id === saved)) return saved as ThemeId;
+    if (allThemes.some((t) => t.id === saved)) return saved as ThemeId;
   } catch {
     // localStorage unavailable: fall back to the default theme
   }

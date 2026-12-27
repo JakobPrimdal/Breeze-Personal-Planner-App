@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { shelfStyles, type ShelfStyle } from "../features/library/shelfStyle";
-import { themes, type ThemeId } from "./theme";
+import { seasonalThemes, themes, type ThemeId, type ThemeOption } from "./theme";
 
 interface Props {
   theme: ThemeId;
@@ -8,6 +8,27 @@ interface Props {
   showShelfStyle?: boolean;
   shelfStyle?: ShelfStyle;
   onShelfStyleChange?: (style: ShelfStyle) => void;
+}
+
+function ThemeOptions({ options, theme, onChange }: {
+  options: ThemeOption[];
+  theme: ThemeId;
+  onChange: (theme: ThemeId) => void;
+}) {
+  return (
+    <div className="theme-grid">
+      {options.map((t) => (
+        <button type="button" key={t.id}
+          className={`theme-option${t.id === theme ? " active" : ""}`}
+          aria-pressed={t.id === theme} onClick={() => onChange(t.id)}>
+          <span className="theme-swatch" aria-hidden="true">
+            {t.swatch.map((c, i) => <i key={i} style={{ background: c }} />)}
+          </span>
+          <span>{t.name}</span>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function SettingsMenu({
@@ -48,17 +69,10 @@ export default function SettingsMenu({
       {open && (
         <div className="settings-panel" id="theme-settings" role="group" aria-label="Color scheme">
           <div className="settings-title">Color scheme</div>
-          <div className="theme-grid">
-            {themes.map((t) => (
-              <button type="button" key={t.id}
-                className={`theme-option${t.id === theme ? " active" : ""}`}
-                aria-pressed={t.id === theme} onClick={() => onChange(t.id)}>
-                <span className="theme-swatch" aria-hidden="true">
-                  {t.swatch.map((c, i) => <i key={i} style={{ background: c }} />)}
-                </span>
-                <span>{t.name}</span>
-              </button>
-            ))}
+          <ThemeOptions options={themes} theme={theme} onChange={onChange} />
+          <div className="settings-section">
+            <div className="settings-title">Seasonal schemes</div>
+            <ThemeOptions options={seasonalThemes} theme={theme} onChange={onChange} />
           </div>
           {showShelfStyle && shelfStyle && onShelfStyleChange && (
             <div className="settings-section">

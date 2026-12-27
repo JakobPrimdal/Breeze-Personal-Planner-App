@@ -77,6 +77,54 @@ html[data-theme="midnight"] {
   --shadow-faint:#00000040; --shadow-soft:#00000066; --shadow-strong:#00000099; --backdrop:#06040cb3;
   --nav-hover:#ffffff14; --nav-active:#ffffff26;
 }
+html[data-theme="spring"] {
+  /* Fresh leafy background with blossom-pink headers and daffodil highlights */
+  --blush:#eef7e8; --paper:#fffdf9; --pink:#f8d7e3; --plum:#3f7d4f; --gold:#f5e08c;
+  --brand:#3f7d4f; --on-brand:#fff;
+  --ink:#1f3325; --ink-soft:#36503d; --muted:#587161; --muted-2:#7c9384;
+  --surface-2:#fff; --line:#d6e8cc; --soft-hover:#c8e2b8; --item-bg:#ffffffa6;
+  --danger-bg:#f7d7e1; --danger-bg-hover:#f1c1d2; --danger-text:#8c1d3b; --error-bg:#fde3ea;
+  --star:#d8a52a; --star-off:#e6c9d4;
+  --shelf-1:#e3f0dc; --shelf-2:#d3e6ca; --wood-1:#c49a6c; --wood-2:#8d6542; --wood-dark-1:#5a3a24; --wood-dark-2:#2f1d12;
+  --shadow-faint:#3f7d4f14; --shadow-soft:#1f332533; --shadow-strong:#1f332555; --backdrop:#1f332570;
+  --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+}
+html[data-theme="summer"] {
+  /* Sunny aqua background with peach headers and deep teal accents */
+  --blush:#e2f4f4; --paper:#fffdf7; --pink:#ffd5c2; --plum:#0e6b74; --gold:#ffe39b;
+  --brand:#0e6b74; --on-brand:#fff;
+  --ink:#183438; --ink-soft:#2b5055; --muted:#4d7075; --muted-2:#759599;
+  --surface-2:#fff; --line:#c5e4e3; --soft-hover:#a9dedd; --item-bg:#ffffffa6;
+  --danger-bg:#f7d7e1; --danger-bg-hover:#f1c1d2; --danger-text:#8c1d3b; --error-bg:#fde3ea;
+  --star:#d9a12c; --star-off:#efc8b7;
+  --shelf-1:#d6eceb; --shelf-2:#c4e2e0; --wood-1:#d3a574; --wood-2:#9c6d42; --wood-dark-1:#5a3a24; --wood-dark-2:#2f1d12;
+  --shadow-faint:#0e6b7414; --shadow-soft:#18343833; --shadow-strong:#18343855; --backdrop:#18343870;
+  --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+}
+html[data-theme="fall"] {
+  /* Warm amber background with maple-rust accents */
+  --blush:#f7e6d2; --paper:#fffaf3; --pink:#f0c9a4; --plum:#8a3f1d; --gold:#e8b95c;
+  --brand:#8a3f1d; --on-brand:#fff;
+  --ink:#352114; --ink-soft:#553522; --muted:#78513a; --muted-2:#9b765c;
+  --surface-2:#fff; --line:#ecd1b5; --soft-hover:#e3b88f; --item-bg:#ffffffa6;
+  --danger-bg:#f7d7e1; --danger-bg-hover:#f1c1d2; --danger-text:#8c1d3b; --error-bg:#fde3ea;
+  --star:#c98a2c; --star-off:#ddc0a7;
+  --shelf-1:#f0d7bd; --shelf-2:#e4c3a2; --wood-1:#b97845; --wood-2:#7e4b28; --wood-dark-1:#4a2a17; --wood-dark-2:#26140b;
+  --shadow-faint:#8a3f1d14; --shadow-soft:#35211433; --shadow-strong:#35211455; --backdrop:#35211470;
+  --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+}
+html[data-theme="christmas"] {
+  /* Evergreen sidebar, holly-red accents, cream pages and gold highlights */
+  --blush:#f9ece8; --paper:#fffdf9; --pink:#efc9c4; --plum:#9e2233; --gold:#e6c46a;
+  --brand:#1e5b3e; --on-brand:#fff;
+  --ink:#2c1b1c; --ink-soft:#4a2b2d; --muted:#6d4b4e; --muted-2:#957476;
+  --surface-2:#fff; --line:#efd3ce; --soft-hover:#e7b8b1; --item-bg:#ffffffa6;
+  --danger-bg:#f7d7e1; --danger-bg-hover:#f1c1d2; --danger-text:#8c1d3b; --error-bg:#fde3ea;
+  --star:#c9942a; --star-off:#e2c2bd;
+  --shelf-1:#f3ded9; --shelf-2:#e8cbc5; --wood-1:#c08a5c; --wood-2:#87552f; --wood-dark-1:#4f301c; --wood-dark-2:#2a180d;
+  --shadow-faint:#9e223314; --shadow-soft:#2c1b1c33; --shadow-strong:#2c1b1c55; --backdrop:#2c1b1c70;
+  --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+}
 * { box-sizing:border-box; margin:0; padding:0; }
 body { font-family:"DM Sans",sans-serif; background:var(--blush); color:var(--ink); }
 h1,h2,h3 { font-family:Fraunces,serif; }
