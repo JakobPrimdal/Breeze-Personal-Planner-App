@@ -473,8 +473,10 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .vision-board-notes textarea:focus { outline:2px solid var(--plum); outline-offset:1px; }
 .vision-board-notes-foot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 .vision-board-status { color:var(--muted); font-size:12px; }
-.meal-day-view { max-width:640px; }
-.meal-day-card { min-height:0; padding:14px; }
+.meals-page { width:100%; max-width:1120px; margin:0 auto; text-align:center; }
+.meals-page > .tabs, .meals-page > .pager { justify-content:center; }
+.meal-day-view { width:100%; max-width:640px; margin:0 auto; }
+.meal-day-card { min-height:0; padding:14px; text-align:left; }
 .meal-day-card header { margin-bottom:12px; }
 .meal-fields { display:flex; flex-direction:column; gap:10px; }
 .meal-field { display:flex; flex-direction:column; gap:4px; color:var(--plum); font-size:12.5px; font-weight:600; }

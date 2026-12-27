@@ -219,7 +219,7 @@ export default function MealsView() {
   const pickScope = (next: Scope) => setScope(next);
 
   return (
-    <>
+    <div className="meals-page">
       <span className="script">what's cooking</span>
       <h1>Meals</h1>
       <p className="lede">Plan breakfast, lunch, dinner, and an optional snack — sorted by day, week, or month.</p>
@@ -256,6 +256,6 @@ export default function MealsView() {
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }
