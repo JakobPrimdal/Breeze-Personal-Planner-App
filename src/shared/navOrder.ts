@@ -1,7 +1,7 @@
 import type { NavPage } from "./NavIcon";
 
 export const defaultNavPages: NavPage[] = [
-  "Today", "This Week", "Calendar", "Goals", "Vision Board", "Habit Tracking", "My Library",
+  "Today", "This Week", "Calendar", "Goals", "Vision Board", "Habit Tracking", "Meals", "My Library",
 ];
 
 const STORAGE_KEY = "planner-nav-order";

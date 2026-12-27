@@ -1,4 +1,4 @@
-export type NavPage = "Today" | "This Week" | "Calendar" | "Goals" | "Vision Board" | "Habit Tracking" | "My Library";
+export type NavPage = "Today" | "This Week" | "Calendar" | "Goals" | "Vision Board" | "Habit Tracking" | "Meals" | "My Library";
 
 export default function NavIcon({ page }: { page: string }) {
   return (
@@ -41,6 +41,12 @@ export default function NavIcon({ page }: { page: string }) {
         <>
           <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
           <path d="M4 8l6-4 6 6 5-4" />
+        </>
+      )}
+      {page === "Meals" && (
+        <>
+          <path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10" />
+          <path d="M16 3c-1.5 1-2 2.8-2 5s.5 4 2 5v8" />
         </>
       )}
       {page === "My Library" && (

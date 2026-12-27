@@ -7,6 +7,7 @@ import CalendarView from "./features/calendar/CalendarView";
 import GoalsView from "./features/goals/GoalsView";
 import VisionBoardView from "./features/visionBoard/VisionBoardView";
 import HabitTrackerView from "./features/habits/HabitTrackerView";
+import MealsView from "./features/meals/MealsView";
 import LibraryView from "./features/library/LibraryView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
 import SettingsMenu from "./shared/SettingsMenu";
@@ -338,6 +339,7 @@ export default function App() {
             : page === "Goals" ? <GoalsView />
             : page === "Vision Board" ? <VisionBoardView />
             : page === "Habit Tracking" ? <HabitTrackerView />
+            : page === "Meals" ? <MealsView />
             : page === "My Library" ? (
               <LibraryView shelfStyle={shelfStyle} showValue={showLibraryValue} showCount={showLibraryCount} />
             )
