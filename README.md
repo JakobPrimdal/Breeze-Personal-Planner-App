@@ -8,7 +8,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 
 ## Features
 
-- **Today** — a friendly daily overview with a greeting, week strip, progress donuts for to-dos and habits, day streak counter, today's to-dos with optional priorities, and a habits checklist. Small previous/next arrows step one day into the past or future (no date picker), updating the date, week strip, to-dos, and habits to match.
+- **Today** — a friendly daily overview with a greeting that uses the nickname from Settings (default "friend"), week strip, progress donuts for to-dos and habits, day streak counter, today's to-dos with optional priorities, and a habits checklist. Small previous/next arrows step one day into the past or future (no date picker), updating the date, week strip, to-dos, and habits to match.
 - **This Week** — weekly priorities plus a day-by-day planner for the current week, with to-dos, optional priority when adding, priorities, and quick add.
 - **Calendar** — a month calendar with to-dos shown on each day and a detail panel for the selected day's to-dos and habits.
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
@@ -54,6 +54,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── dates.ts            # Local-date helpers (day/week/month/year keys)
 │   │   ├── types.ts            # Shared domain types
 │   │   ├── theme.ts            # Color scheme list and persistence
+│   │   ├── nickname.ts         # User nickname setting and default
 │   │   ├── navOrder.ts         # Sidebar built-in page order persistence
 │   │   ├── SettingsMenu.tsx    # Sidebar settings popover
 │   │   └── NavIcon.tsx         # Inline SVG navigation icons
@@ -88,7 +89,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 - Dates are handled with local-date helpers in `src/shared/dates.ts` rather than UTC conversions, so day boundaries stay correct in local time zones.
 - Book cover images and the vision board picture are resized and stored as local data URLs inside SQLite, keeping the database self-contained.
 - Books also store the ISBN, average price from Near Fine (`price`, nullable), its currency code (`currency`), and the Google Books description (`description`); older databases are migrated automatically by adding the columns when missing. User notes stay in `notes`.
-- UI preferences (selected color scheme, shelf style, book sort order, and whether to show the estimated library value and book count) are stored in `localStorage`; planner content stays in SQLite.
+- UI preferences (selected color scheme, nickname, shelf style, book sort order, and whether to show the estimated library value and book count) are stored in `localStorage`; planner content stays in SQLite.
 
 ### UI and styling
 

@@ -5,17 +5,17 @@ import { addItem, deleteItem, getWeek, updateItem } from "../week/weekData";
 import DayCard from "../week/DayCard";
 import HabitsCard from "./HabitsCard";
 import Donut from "./Donut";
-
-const USER = "Cece <3";
+import { displayNickname } from "../../shared/nickname";
 
 const localToday = () => {
   const t = new Date();
   return new Date(t.getFullYear(), t.getMonth(), t.getDate());
 };
 
-export default function TodayView({ usageDays, usageError }: {
+export default function TodayView({ usageDays, usageError, nickname }: {
   usageDays: number | null;
   usageError?: string;
+  nickname: string;
 }) {
   const [selectedDay, setSelectedDay] = useState(localToday);
   const now = new Date();
@@ -57,7 +57,7 @@ export default function TodayView({ usageDays, usageError }: {
       <div className="today-head">
         <div>
           <span className="script">up top</span>
-          <h1>Good {greeting}, {USER}</h1>
+          <h1>Good {greeting}, {displayNickname(nickname)}</h1>
           <div className="today-subline">
             <p>{selectedLabel}.</p>
             <div className="day-nav" role="group" aria-label="Browse days">

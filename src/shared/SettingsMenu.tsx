@@ -5,6 +5,8 @@ import { seasonalThemes, themes, type ThemeId, type ThemeOption } from "./theme"
 interface Props {
   theme: ThemeId;
   onChange: (theme: ThemeId) => void;
+  nickname: string;
+  onNicknameChange: (nickname: string) => void;
   showShelfStyle?: boolean;
   shelfStyle?: ShelfStyle;
   onShelfStyleChange?: (style: ShelfStyle) => void;
@@ -39,6 +41,8 @@ function ThemeOptions({ options, theme, onChange }: {
 export default function SettingsMenu({
   theme,
   onChange,
+  nickname,
+  onNicknameChange,
   showShelfStyle = false,
   shelfStyle,
   onShelfStyleChange,
@@ -83,6 +87,14 @@ export default function SettingsMenu({
           <div className="settings-section">
             <div className="settings-title">Seasonal schemes</div>
             <ThemeOptions options={seasonalThemes} theme={theme} onChange={onChange} />
+          </div>
+          <div className="settings-section">
+            <label className="settings-title" htmlFor="nickname-setting">Your name</label>
+            <input id="nickname-setting" type="text" className="settings-input"
+              value={nickname} maxLength={40} autoComplete="off"
+              placeholder="What should Breeze call you?"
+              onChange={(e) => onNicknameChange(e.target.value)} />
+            <small className="settings-hint">Used in greetings across Breeze.</small>
           </div>
           {showShelfStyle && shelfStyle && onShelfStyleChange && (
             <div className="settings-section">

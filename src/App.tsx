@@ -12,6 +12,7 @@ import NavIcon, { type NavPage } from "./shared/NavIcon";
 import SettingsMenu from "./shared/SettingsMenu";
 import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
 import { getStoredNavOrder, saveNavOrder } from "./shared/navOrder";
+import { getStoredNickname, saveNickname } from "./shared/nickname";
 import { getStoredShelfStyle, saveShelfStyle, type ShelfStyle } from "./features/library/shelfStyle";
 import {
   getStoredShowLibraryCount,
@@ -68,6 +69,8 @@ export default function App() {
     return initial;
   });
   useEffect(() => { applyTheme(theme); }, [theme]);
+  const [nickname, setNickname] = useState<string>(() => getStoredNickname());
+  useEffect(() => { saveNickname(nickname); }, [nickname]);
   const [shelfStyle, setShelfStyle] = useState<ShelfStyle>(() => getStoredShelfStyle());
   useEffect(() => { saveShelfStyle(shelfStyle); }, [shelfStyle]);
   const [showLibraryValue, setShowLibraryValue] = useState<boolean>(() => getStoredShowLibraryValue());
@@ -313,6 +316,7 @@ export default function App() {
           </button>
           <div className="nav-bottom">
             <SettingsMenu theme={theme} onChange={setTheme}
+              nickname={nickname} onNicknameChange={setNickname}
               showShelfStyle={page === "My Library"}
               shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle}
               showLibraryOptions={page === "My Library"}
@@ -328,7 +332,7 @@ export default function App() {
         </nav>
         <main>
           {pageError && <p role="alert">{pageError}</p>}
-          {page === "Today" ? <TodayView usageDays={usageDays} usageError={usageError} />
+          {page === "Today" ? <TodayView usageDays={usageDays} usageError={usageError} nickname={nickname} />
             : page === "This Week" ? <WeekView />
             : page === "Calendar" ? <CalendarView />
             : page === "Goals" ? <GoalsView />
@@ -342,7 +346,7 @@ export default function App() {
                 onEdit={() => setPageForm({ page: activeCustomPage })}
                 onDelete={() => { void removePage(activeCustomPage.id); }} />
             )
-            : <TodayView usageDays={usageDays} usageError={usageError} />}
+            : <TodayView usageDays={usageDays} usageError={usageError} nickname={nickname} />}
         </main>
       </div>
       {pageForm && (
