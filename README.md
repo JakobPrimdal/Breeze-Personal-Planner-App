@@ -1,8 +1,8 @@
 # Breeze
 
-Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required (apart from the optional Google Books ISBN lookup in your library).
+Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with all your planner data stored on your own computer: no accounts, cloud sync, or telemetry. Breeze is **not fully offline**: the **My Library** page contacts the Google Books and Near Fine APIs when you look up a book by ISBN; every other page works without an internet connection.
 
-> **Private to you.** Breeze is designed to work completely offline.
+> **Private to you.** Your planner data stays on your computer. The only network requests are the optional ISBN lookups you trigger from My Library (see *Privacy and network use* below).
 
 > **Autosave is vital to the Breeze experience.** Every change you make is saved automatically as you go — there is no Save button and nothing is only saved when you click something. You can close the app at any time without losing your work.
 
@@ -24,7 +24,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 - **Reorderable sidebar** — drag pages up and down in the sidebar to rearrange them. Built-in pages stay above the “My pages” label and custom pages stay below it; your order is remembered locally.
 - **Color schemes** — seven base themes (Rose, Ocean, Forest, Lavender, Sunset, Buttercup, and Midnight) plus four seasonal schemes (Spring, Summer, Fall, and Christmas) in their own **Seasonal schemes** section, all applied across the whole app. Each seasonal theme adds its own decoration under the sidebar title — festive Christmas lights, Fall leaves, Spring blossoms, and Summer suns.
 - **Autosave by default** — adding, editing, ticking, deleting, and reordering all save automatically as you go. There is no separate save step and no way to accidentally lose changes by forgetting to click Save.
-- **Local persistence** — planner data is saved in a local SQLite database, so it survives restarts and works offline.
+- **Local persistence** — planner data is saved in a local SQLite database, so it survives restarts and works offline, except for the optional ISBN lookup on My Library.
 
 ## Built with OpenCode and free AI models
 
@@ -36,11 +36,12 @@ Breeze was developed with the help of [OpenCode](https://opencode.ai) and free A
 - **Frontend:** React 18 + TypeScript
 - **Build tool:** Vite 6
 - **Database:** SQLite via `@tauri-apps/plugin-sql`
+- **HTTP:** `@tauri-apps/plugin-http` (Rust-side fetch for the optional Google Books and Near Fine lookups)
 - **Fonts:** Fraunces, DM Sans, and Allura, bundled locally through `@fontsource/*` packages
 
 ## Architecture
 
-Breeze is a single-window Tauri desktop app. The React frontend renders all pages and talks to SQLite through Tauri's SQL plugin; the Rust side is intentionally small and registers the SQL plugin plus the HTTP plugin used for Google Books ISBN lookups.
+Breeze is a single-window Tauri desktop app. The React frontend renders all pages and talks to SQLite through Tauri's SQL plugin; the Rust side is intentionally small and registers the SQL plugin plus the HTTP plugin used for the Google Books and Near Fine lookups on My Library.
 
 ```text
 .
@@ -95,6 +96,19 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 - Themes are applied through `document.documentElement.dataset.theme`, with a matching variable palette for each theme.
 - Fonts and visual assets are bundled locally. The only external network requests are the optional Google Books API and Near Fine pricing lookups made from the My Library page when you choose to look up an ISBN.
 
+## Privacy and network use
+
+Breeze is local-first, but no longer fully offline.
+
+- **Local data** — planner content (to-dos, habits, goals, books, vision board, custom pages) is stored only in local SQLite; preferences live in `localStorage`.
+- **No accounts, telemetry, or cloud sync** — Breeze has no sign-in, analytics, crash reporting, or remote storage.
+- **Network requests** — the only time Breeze uses the internet is when you click **Look up ISBN** on **My Library**:
+  - Google Books API (`https://www.googleapis.com/books/v1/volumes`) for book details (title, author, pages, genre, description, cover), using your `VITE_GOOGLE_BOOKS_API_KEY`.
+  - `books.google.com` to download the cover image, which is then resized and saved locally in SQLite.
+  - Near Fine API (`https://nearfine.com/api/v3/search?query=<ISBN>&country=DK`) for the average DKK price; no API key is needed.
+- Only the ISBN and Google Books API key are sent in those requests. Your notes, ratings, finished dates, and other planner data are never uploaded.
+- Every other page works without internet access. Without a Google Books key, ISBN lookup shows an explanation instead of calling the API.
+
 ## Getting started
 
 ### Prerequisites
@@ -124,7 +138,7 @@ cp .env.example .env
 VITE_GOOGLE_BOOKS_API_KEY=your_key_here
 ```
 
-`.env` is gitignored and never committed. Vite reads this value at build time and bundles it into the production frontend, so `npm run tauri build` includes the key inside the built app and DMG. The rest of the app works fully offline; without a key, ISBN lookup shows an explanation instead of calling the API.
+`.env` is gitignored and never committed. Vite reads this value at build time and bundles it into the production frontend, so `npm run tauri build` includes the key inside the built app and DMG. Breeze is not fully offline: only the My Library ISBN lookup calls Google Books and Near Fine; all other pages work offline. Without a key, ISBN lookup shows an explanation instead of calling the API.
 
 ### Run in development
 
