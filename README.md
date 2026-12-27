@@ -3,7 +3,7 @@
 Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required.
 
 > **Private to you.** Breeze is designed to work completely offline.
->
+
 > **Autosave is vital to the Breeze experience.** Every change you make is saved automatically as you go — there is no Save button and nothing is only saved when you click something. You can close the app at any time without losing your work.
 
 ## Features

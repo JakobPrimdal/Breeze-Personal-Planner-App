@@ -1,4 +1,4 @@
-export default function Donut({ done, total, title = "Your day", empty = "Add a to-do to get started." }: {
+export default function Donut({ done, total, title = "To dos", empty = "Add a to-do to get started." }: {
   done: number;
   total: number;
   title?: string;
