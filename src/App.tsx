@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { key } from "./shared/dates";
 import { getUsageDays, recordUsageDay } from "./features/today/streakData";
 import TodayView from "./features/today/TodayView";
@@ -53,6 +53,9 @@ export default function App() {
   const [pageError, setPageError] = useState("");
   const [dragItem, setDragItem] = useState<DragItem | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  const dropTargetRef = useRef<DropTarget | null>(null);
+  const justDraggedRef = useRef(false);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
   const [theme, setTheme] = useState<ThemeId>(() => {
     const initial = getStoredTheme();
     applyTheme(initial, false);
@@ -119,9 +122,18 @@ export default function App() {
 
   const activeCustomPage = customPages.find((p) => `custom:${p.id}` === page);
 
-  const endDrag = () => {
-    setDragItem(null);
-    setDropTarget(null);
+  useEffect(() => () => {
+    dragCleanupRef.current?.();
+  }, []);
+
+  const setDrop = (next: DropTarget | null) => {
+    const prev = dropTargetRef.current;
+    if (prev && next && prev.kind === next.kind && prev.id === next.id && prev.position === next.position) {
+      return;
+    }
+    if (!prev && !next) return;
+    dropTargetRef.current = next;
+    setDropTarget(next);
   };
 
   const moveBuiltin = (dragged: NavPage, target: NavPage | null, position: "before" | "after") => {
@@ -148,39 +160,100 @@ export default function App() {
       });
   };
 
-  const startDrag = (e: DragEvent<HTMLButtonElement>, item: DragItem) => {
-    e.dataTransfer.effectAllowed = "move";
-    e.dataTransfer.setData("text/plain", item.kind === "builtin" ? item.id : `custom:${item.id}`);
-    setDragItem(item);
-    setDropTarget(null);
+  const dropTargetAt = (item: DragItem, clientX: number, clientY: number): DropTarget | null => {
+    const nav = document.querySelector("nav");
+    if (!nav) return null;
+    const navRect = nav.getBoundingClientRect();
+    if (clientX < navRect.left - 24 || clientX > navRect.right + 24
+      || clientY < navRect.top || clientY > navRect.bottom) return null;
+    const els = Array.from(document.querySelectorAll<HTMLElement>(
+      `nav [data-nav-kind="${item.kind}"]`));
+    const draggedId = String(item.id);
+    const others = els.filter((el) => el.dataset.navId !== draggedId);
+    if (!others.length) return null;
+    for (const el of others) {
+      const rect = el.getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) {
+        return item.kind === "builtin"
+          ? { kind: "builtin", id: el.dataset.navId as NavPage, position: "before" }
+          : { kind: "custom", id: Number(el.dataset.navId), position: "before" };
+      }
+    }
+    const last = others[others.length - 1];
+    return item.kind === "builtin"
+      ? { kind: "builtin", id: last.dataset.navId as NavPage, position: "after" }
+      : { kind: "custom", id: Number(last.dataset.navId), position: "after" };
   };
 
-  const dragOverItem = (e: DragEvent<HTMLButtonElement>, target: DragItem) => {
-    if (!dragItem || dragItem.kind !== target.kind) return;
-    if (dragItem.id === target.id) {
-      setDropTarget(null);
-      return;
+  const beginPageDrag = (e: ReactPointerEvent<HTMLButtonElement>, item: DragItem) => {
+    if (e.button !== 0) return;
+    dragCleanupRef.current?.();
+    justDraggedRef.current = false;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const pointerId = e.pointerId;
+    let active = false;
+    try {
+      e.currentTarget.setPointerCapture(pointerId);
+    } catch {
+      // Pointer capture is best-effort; window listeners still track the drag
     }
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    const rect = e.currentTarget.getBoundingClientRect();
-    const position = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
-    setDropTarget(target.kind === "builtin"
-      ? { kind: "builtin", id: target.id, position }
-      : { kind: "custom", id: target.id, position });
+
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      if (!active) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+        active = true;
+        justDraggedRef.current = true;
+        setDragItem(item);
+      }
+      ev.preventDefault();
+      setDrop(dropTargetAt(item, ev.clientX, ev.clientY));
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      dragCleanupRef.current = null;
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      cleanup();
+      if (!active) return;
+      const target = dropTargetAt(item, ev.clientX, ev.clientY);
+      if (target) {
+        if (item.kind === "builtin" && target.kind === "builtin") {
+          moveBuiltin(item.id, target.id === "end" ? null : target.id, target.position);
+        } else if (item.kind === "custom" && target.kind === "custom") {
+          moveCustom(item.id, target.id === "end" ? null : target.id, target.position);
+        }
+      }
+      setDragItem(null);
+      setDrop(null);
+      window.setTimeout(() => { justDraggedRef.current = false; }, 0);
+    };
+
+    const onCancel = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      cleanup();
+      if (active) {
+        setDragItem(null);
+        setDrop(null);
+        window.setTimeout(() => { justDraggedRef.current = false; }, 0);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    dragCleanupRef.current = cleanup;
   };
 
-  const dropOnItem = (e: DragEvent<HTMLButtonElement>, target: DragItem) => {
-    if (!dragItem || dragItem.kind !== target.kind) return;
-    e.preventDefault();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const position = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
-    if (dragItem.kind === "builtin" && target.kind === "builtin") {
-      moveBuiltin(dragItem.id, target.id, position);
-    } else if (dragItem.kind === "custom" && target.kind === "custom") {
-      moveCustom(dragItem.id, target.id, position);
-    }
-    endDrag();
+  const openPage = (id: string) => {
+    if (justDraggedRef.current) return;
+    setPage(id);
   };
 
   return (
@@ -193,66 +266,32 @@ export default function App() {
             const dropPos = dropTarget?.kind === "builtin" && dropTarget.id === p
               ? dropTarget.position : null;
             return (
-              <button key={p} draggable
+              <button key={p} data-nav-kind="builtin" data-nav-id={p}
                 className={`${p === page ? "active" : ""}${dragging ? " nav-dragging" : ""}${dropPos ? ` nav-drop-${dropPos}` : ""}`}
-                onClick={() => setPage(p)}
-                onDragStart={(e) => startDrag(e, { kind: "builtin", id: p })}
-                onDragEnd={endDrag}
-                onDragOver={(e) => dragOverItem(e, { kind: "builtin", id: p })}
-                onDrop={(e) => dropOnItem(e, { kind: "builtin", id: p })}>
+                onClick={() => openPage(p)}
+                onPointerDown={(e) => beginPageDrag(e, { kind: "builtin", id: p })}>
                 <NavIcon page={p} />
                 <span>{p}</span>
               </button>
             );
           })}
-          <div className={`nav-section-label${dropTarget?.kind === "builtin" && dropTarget.id === "end" ? " nav-drop-end" : ""}`}
-            onDragOver={(e) => {
-              if (dragItem?.kind !== "builtin") return;
-              e.preventDefault();
-              e.dataTransfer.dropEffect = "move";
-              setDropTarget({ kind: "builtin", id: "end", position: "after" });
-            }}
-            onDrop={(e) => {
-              if (dragItem?.kind !== "builtin") return;
-              e.preventDefault();
-              moveBuiltin(dragItem.id, null, "after");
-              endDrag();
-            }}>
-            My pages
-          </div>
+          <div className="nav-section-label">My pages</div>
           {customPages.map((p) => {
             const id = `custom:${p.id}`;
             const dragging = dragItem?.kind === "custom" && dragItem.id === p.id;
             const dropPos = dropTarget?.kind === "custom" && dropTarget.id === p.id
               ? dropTarget.position : null;
             return (
-              <button key={id} draggable
+              <button key={id} data-nav-kind="custom" data-nav-id={String(p.id)}
                 className={`${id === page ? "active" : ""}${dragging ? " nav-dragging" : ""}${dropPos ? ` nav-drop-${dropPos}` : ""}`}
-                onClick={() => setPage(id)}
-                onDragStart={(e) => startDrag(e, { kind: "custom", id: p.id })}
-                onDragEnd={endDrag}
-                onDragOver={(e) => dragOverItem(e, { kind: "custom", id: p.id })}
-                onDrop={(e) => dropOnItem(e, { kind: "custom", id: p.id })}>
+                onClick={() => openPage(id)}
+                onPointerDown={(e) => beginPageDrag(e, { kind: "custom", id: p.id })}>
                 <NavIcon page={id} />
                 <span>{p.name}</span>
               </button>
             );
           })}
-          <button type="button"
-            className={`nav-new-page${dropTarget?.kind === "custom" && dropTarget.id === "end" ? " nav-drop-end" : ""}`}
-            onClick={() => setPageForm({})}
-            onDragOver={(e) => {
-              if (dragItem?.kind !== "custom") return;
-              e.preventDefault();
-              e.dataTransfer.dropEffect = "move";
-              setDropTarget({ kind: "custom", id: "end", position: "after" });
-            }}
-            onDrop={(e) => {
-              if (dragItem?.kind !== "custom") return;
-              e.preventDefault();
-              moveCustom(dragItem.id, null, "after");
-              endDrag();
-            }}>
+          <button type="button" className="nav-new-page" onClick={() => setPageForm({})}>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
