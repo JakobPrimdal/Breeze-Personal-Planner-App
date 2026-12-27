@@ -12,7 +12,7 @@ export interface Book {
   pages: number | null;
   notes: string;
   isbn: string;
-  price: number | null; // listing price returned by Google Books
+  price: number | null; // average price from Near Fine in DKK
   currency: string; // ISO currency code for price, '' when no price
 }
 

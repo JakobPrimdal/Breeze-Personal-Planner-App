@@ -14,7 +14,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 - **Goals** — goals sorted by day, month, or year, with progress tracking and easy period navigation.
 - **Vision Board** — upload a picture of your vision board and keep notes about it underneath, stored locally with your planner.
 - **Habit Tracking** — an overview of which habits were completed on which dates, viewed by day, week, month, or year with period navigation and a jump-to-now button. Click any day up to today to tick or untick that habit; each habit only appears from the day it was created, and removes from view once you stop tracking it.
-- **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Add a book by ISBN to look up its title, author, pages, genre, cover, and listing price (when available) from the Google Books API; the cover is downloaded and stored locally. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves. Turn on **Show estimated library value** in Settings (available while on My Library) to see the total of your saved list prices in the top-right corner, grouped by currency.
+- **My Library** — a personal reading shelf for finished books with covers, authors, optional series, ratings, genres, page counts, notes, and finished dates. Add a book by ISBN to look up its title, author, pages, genre, and cover from the Google Books API; the cover is downloaded and stored locally. Pricing comes from the free Near Fine API (buyer country Denmark, DKK): the saved price is the average item price across offers (shipping excluded), ignoring zero-price offers unless every returned price is 0, in which case the price is saved as 0. Choose between three shelf styles (**Bookshelf**, **Bookcase**, and **Dark bookcase**) and sort your shelves by newest added (default), finished date, or series — with each series on its own shelf and standalone books on their own shelves. In Settings (available while on My Library), independently turn on **Show estimated library value** (total of saved prices in the top-right corner, grouped by currency) and **Show book count** (total books in the top-right corner).
 - **Custom pages** — create your own pages from reusable components:
   - Today's to-dos
   - Habits
@@ -63,7 +63,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── goals/              # GoalsView, goalsData
 │   │   ├── visionBoard/        # VisionBoardView, visionBoardData
 │   │   ├── habits/             # HabitTrackerView
-│   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort, googleBooks, libraryValue
+│   │   ├── library/            # LibraryView, BookForm, BookCover, LibraryCat, booksData, shelfStyle, bookSort, googleBooks, nearfine, libraryValue
 │   │   └── custom/             # Custom page builder, data queries, and widget renderers
 │   └── assets/                 # Cat animation assets
 ├── src-tauri/
@@ -86,14 +86,14 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 - Components reload data from the database after mutations instead of keeping long-lived local copies that could drift between pages.
 - Dates are handled with local-date helpers in `src/shared/dates.ts` rather than UTC conversions, so day boundaries stay correct in local time zones.
 - Book cover images and the vision board picture are resized and stored as local data URLs inside SQLite, keeping the database self-contained.
-- Books also store the ISBN, Google Books listing price (`price`, nullable), and its currency code (`currency`); older databases are migrated automatically by adding the columns when missing.
-- UI preferences (selected color scheme, shelf style, book sort order, and whether to show the estimated library value) are stored in `localStorage`; planner content stays in SQLite.
+- Books also store the ISBN, average price from Near Fine (`price`, nullable), and its currency code (`currency`); older databases are migrated automatically by adding the columns when missing.
+- UI preferences (selected color scheme, shelf style, book sort order, and whether to show the estimated library value and book count) are stored in `localStorage`; planner content stays in SQLite.
 
 ### UI and styling
 
 - All styling lives in `src/styles.css`, using semantic CSS variables rather than hardcoded colors.
 - Themes are applied through `document.documentElement.dataset.theme`, with a matching variable palette for each theme.
-- Fonts and visual assets are bundled locally. The only external network requests are the optional Google Books API lookups made from the My Library page when you choose to look up an ISBN.
+- Fonts and visual assets are bundled locally. The only external network requests are the optional Google Books API and Near Fine pricing lookups made from the My Library page when you choose to look up an ISBN.
 
 ## Getting started
 
@@ -114,7 +114,7 @@ npm install
 
 ### Configure the Google Books API key
 
-ISBN lookup in **My Library** uses the Google Books API. Copy `.env.example` to `.env` and paste your key:
+ISBN lookup in **My Library** uses the Google Books API for book details and covers, and the free Near Fine API (`https://nearfine.com/api/v3/search?query=<ISBN>&country=DK`, no key needed) for average pricing. Copy `.env.example` to `.env` and paste your Google Books key:
 
 ```bash
 cp .env.example .env

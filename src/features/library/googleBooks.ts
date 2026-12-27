@@ -1,5 +1,6 @@
 import { fetch } from "@tauri-apps/plugin-http";
 import { shrinkImage } from "./image";
+import { getNearFineAveragePrice } from "./nearfine";
 
 export interface IsbnLookupResult {
   isbn: string;
@@ -9,6 +10,7 @@ export interface IsbnLookupResult {
   genre: string;
   coverUrl: string | null;
   price: { amount: number; currency: string } | null;
+  priceError: string;
 }
 
 interface GoogleBooksResponse {
@@ -19,9 +21,6 @@ interface GoogleBooksResponse {
       pageCount?: number;
       categories?: string[];
       imageLinks?: { thumbnail?: string; smallThumbnail?: string };
-    };
-    saleInfo?: {
-      listPrice?: { amount?: number; currencyCode?: string };
     };
   }[];
 }
@@ -75,11 +74,15 @@ export async function lookupBookByIsbn(rawIsbn: string): Promise<IsbnLookupResul
 
   const rawImage = info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail ?? null;
   const coverUrl = rawImage ? rawImage.replace(/^http:\/\//, "https://") : null;
-  const listPrice = item.saleInfo?.listPrice;
-  const amount = typeof listPrice?.amount === "number" && Number.isFinite(listPrice.amount)
-    ? listPrice.amount : null;
-  const currency = (listPrice?.currencyCode ?? "").trim().toUpperCase();
-  const price = amount !== null && currency ? { amount, currency } : null;
+
+  // Pricing comes from Near Fine; a pricing failure still lets the book be looked up.
+  let price: { amount: number; currency: string } | null = null;
+  let priceError = "";
+  try {
+    price = await getNearFineAveragePrice(isbn);
+  } catch (e) {
+    priceError = e instanceof Error ? e.message : String(e);
+  }
 
   return {
     isbn,
@@ -89,6 +92,7 @@ export async function lookupBookByIsbn(rawIsbn: string): Promise<IsbnLookupResul
     genre: info.categories?.[0]?.trim() ?? "",
     coverUrl,
     price,
+    priceError,
   };
 }
 

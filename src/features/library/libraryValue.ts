@@ -1,22 +1,39 @@
 import type { Book } from "./booksData";
 
-const STORAGE_KEY = "planner-library-show-value";
+const VALUE_STORAGE_KEY = "planner-library-show-value";
+const COUNT_STORAGE_KEY = "planner-library-show-count";
 
-export function getStoredShowLibraryValue(): boolean {
+function getStoredFlag(storageKey: string): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "true";
+    return localStorage.getItem(storageKey) === "true";
   } catch {
-    // localStorage unavailable: keep the value hidden by default
+    // localStorage unavailable: keep the stat hidden by default
     return false;
   }
 }
 
-export function saveShowLibraryValue(show: boolean) {
+function saveFlag(storageKey: string, show: boolean) {
   try {
-    localStorage.setItem(STORAGE_KEY, show ? "true" : "false");
+    localStorage.setItem(storageKey, show ? "true" : "false");
   } catch {
     // Setting still applies for this session even if it cannot be saved
   }
+}
+
+export function getStoredShowLibraryValue(): boolean {
+  return getStoredFlag(VALUE_STORAGE_KEY);
+}
+
+export function saveShowLibraryValue(show: boolean) {
+  saveFlag(VALUE_STORAGE_KEY, show);
+}
+
+export function getStoredShowLibraryCount(): boolean {
+  return getStoredFlag(COUNT_STORAGE_KEY);
+}
+
+export function saveShowLibraryCount(show: boolean) {
+  saveFlag(COUNT_STORAGE_KEY, show);
 }
 
 export function formatPrice(amount: number, currency: string): string {
@@ -34,7 +51,7 @@ export interface CurrencyTotal {
   total: number;
 }
 
-// Group saved list prices by currency; no exchange rates are used.
+// Group saved prices by currency; no exchange rates are used.
 export function getLibraryValueTotals(
   books: Pick<Book, "price" | "currency">[],
 ): CurrencyTotal[] {

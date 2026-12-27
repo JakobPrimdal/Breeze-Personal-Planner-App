@@ -50,7 +50,7 @@ function BookDetail({ book, seed, onClose, onDelete }: {
             {book.pages != null && <div><dt>Pages</dt><dd>{book.pages}</dd></div>}
             {book.isbn && <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>}
             {book.price != null && book.currency && (
-              <div><dt>List price</dt><dd>{formatPrice(book.price, book.currency)}</dd></div>
+              <div><dt>Avg. price</dt><dd>{formatPrice(book.price, book.currency)}</dd></div>
             )}
           </dl>
           {book.notes && <blockquote className="book-notes">{book.notes}</blockquote>}
@@ -61,9 +61,10 @@ function BookDetail({ book, seed, onClose, onDelete }: {
   );
 }
 
-export default function LibraryView({ shelfStyle, showValue }: {
+export default function LibraryView({ shelfStyle, showValue, showCount }: {
   shelfStyle: ShelfStyle;
   showValue: boolean;
+  showCount: boolean;
 }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -114,14 +115,24 @@ export default function LibraryView({ shelfStyle, showValue }: {
             </p>
           </div>
           <div className="library-head-side">
-            {showValue && (
-              <div className="library-value" title="Based on the list prices saved with your books">
-                <span>Estimated value</span>
-                <strong>
-                  {valueTotals.length
-                    ? valueTotals.map((t) => formatPrice(t.total, t.currency)).join(" · ")
-                    : "No prices yet"}
-                </strong>
+            {(showValue || showCount) && (
+              <div className="library-stats">
+                {showCount && (
+                  <div className="library-value" aria-label={`${books.length} ${books.length === 1 ? "book" : "books"} in library`}>
+                    <span>Books</span>
+                    <strong>{books.length}</strong>
+                  </div>
+                )}
+                {showValue && (
+                  <div className="library-value" title="Based on the average prices saved with your books">
+                    <span>Estimated value</span>
+                    <strong>
+                      {valueTotals.length
+                        ? valueTotals.map((t) => formatPrice(t.total, t.currency)).join(" · ")
+                        : "No prices yet"}
+                    </strong>
+                  </div>
+                )}
               </div>
             )}
             <div className="library-head-actions">

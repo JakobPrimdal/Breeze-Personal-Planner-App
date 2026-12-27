@@ -8,9 +8,11 @@ interface Props {
   showShelfStyle?: boolean;
   shelfStyle?: ShelfStyle;
   onShelfStyleChange?: (style: ShelfStyle) => void;
-  showLibraryValueToggle?: boolean;
+  showLibraryOptions?: boolean;
   showLibraryValue?: boolean;
   onShowLibraryValueChange?: (show: boolean) => void;
+  showLibraryCount?: boolean;
+  onShowLibraryCountChange?: (show: boolean) => void;
 }
 
 function ThemeOptions({ options, theme, onChange }: {
@@ -40,9 +42,11 @@ export default function SettingsMenu({
   showShelfStyle = false,
   shelfStyle,
   onShelfStyleChange,
-  showLibraryValueToggle = false,
+  showLibraryOptions = false,
   showLibraryValue = false,
   onShowLibraryValueChange,
+  showLibraryCount = false,
+  onShowLibraryCountChange,
 }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -94,14 +98,23 @@ export default function SettingsMenu({
               </div>
             </div>
           )}
-          {showLibraryValueToggle && onShowLibraryValueChange && (
+          {showLibraryOptions && (onShowLibraryValueChange || onShowLibraryCountChange) && (
             <div className="settings-section">
-              <div className="settings-title">Library value</div>
-              <label className="settings-check">
-                <input type="checkbox" checked={showLibraryValue}
-                  onChange={(e) => onShowLibraryValueChange(e.target.checked)} />
-                <span>Show estimated library value</span>
-              </label>
+              <div className="settings-title">Library page</div>
+              {onShowLibraryValueChange && (
+                <label className="settings-check">
+                  <input type="checkbox" checked={showLibraryValue}
+                    onChange={(e) => onShowLibraryValueChange(e.target.checked)} />
+                  <span>Show estimated library value</span>
+                </label>
+              )}
+              {onShowLibraryCountChange && (
+                <label className="settings-check">
+                  <input type="checkbox" checked={showLibraryCount}
+                    onChange={(e) => onShowLibraryCountChange(e.target.checked)} />
+                  <span>Show book count</span>
+                </label>
+              )}
             </div>
           )}
         </div>

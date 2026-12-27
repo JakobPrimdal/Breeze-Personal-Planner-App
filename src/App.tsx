@@ -13,7 +13,12 @@ import SettingsMenu from "./shared/SettingsMenu";
 import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
 import { getStoredNavOrder, saveNavOrder } from "./shared/navOrder";
 import { getStoredShelfStyle, saveShelfStyle, type ShelfStyle } from "./features/library/shelfStyle";
-import { getStoredShowLibraryValue, saveShowLibraryValue } from "./features/library/libraryValue";
+import {
+  getStoredShowLibraryCount,
+  getStoredShowLibraryValue,
+  saveShowLibraryCount,
+  saveShowLibraryValue,
+} from "./features/library/libraryValue";
 import CustomPageView from "./features/custom/CustomPageView";
 import CustomPageForm from "./features/custom/CustomPageForm";
 import type { CustomComponentId } from "./features/custom/components";
@@ -67,6 +72,8 @@ export default function App() {
   useEffect(() => { saveShelfStyle(shelfStyle); }, [shelfStyle]);
   const [showLibraryValue, setShowLibraryValue] = useState<boolean>(() => getStoredShowLibraryValue());
   useEffect(() => { saveShowLibraryValue(showLibraryValue); }, [showLibraryValue]);
+  const [showLibraryCount, setShowLibraryCount] = useState<boolean>(() => getStoredShowLibraryCount());
+  useEffect(() => { saveShowLibraryCount(showLibraryCount); }, [showLibraryCount]);
   const [usageDays, setUsageDays] = useState<number | null>(null);
   const [usageError, setUsageError] = useState("");
   const recordedDate = useRef("");
@@ -308,9 +315,11 @@ export default function App() {
             <SettingsMenu theme={theme} onChange={setTheme}
               showShelfStyle={page === "My Library"}
               shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle}
-              showLibraryValueToggle={page === "My Library"}
+              showLibraryOptions={page === "My Library"}
               showLibraryValue={showLibraryValue}
-              onShowLibraryValueChange={setShowLibraryValue} />
+              onShowLibraryValueChange={setShowLibraryValue}
+              showLibraryCount={showLibraryCount}
+              onShowLibraryCountChange={setShowLibraryCount} />
             <small>Private to you</small>
             <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
               Version 0.1
@@ -325,7 +334,9 @@ export default function App() {
             : page === "Goals" ? <GoalsView />
             : page === "Vision Board" ? <VisionBoardView />
             : page === "Habit Tracking" ? <HabitTrackerView />
-            : page === "My Library" ? <LibraryView shelfStyle={shelfStyle} showValue={showLibraryValue} />
+            : page === "My Library" ? (
+              <LibraryView shelfStyle={shelfStyle} showValue={showLibraryValue} showCount={showLibraryCount} />
+            )
             : activeCustomPage ? (
               <CustomPageView page={activeCustomPage}
                 onEdit={() => setPageForm({ page: activeCustomPage })}

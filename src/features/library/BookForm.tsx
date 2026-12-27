@@ -54,8 +54,10 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
       }
       setCover(nextCover);
       const priceNote = result.price
-        ? ` List price ${formatPrice(result.price.amount, result.price.currency)}.`
-        : " No list price was returned.";
+        ? ` Average price ${formatPrice(result.price.amount, result.price.currency)} from Near Fine.`
+        : result.priceError
+          ? ` Could not fetch Near Fine pricing: ${result.priceError}`
+          : " Near Fine returned no offers, so no price was saved.";
       setLookupMessage(`Found “${result.title}”.${priceNote}${coverNote}`);
       setFormError("");
     } catch (err) {
@@ -123,7 +125,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
     <form className="book-form" onSubmit={submit}>
       <div className="isbn-lookup">
         <label className="field isbn-field">
-          <span>ISBN <em>(optional — look up title, cover &amp; list price)</em></span>
+          <span>ISBN <em>(optional — look up title, cover &amp; average price)</em></span>
           <input value={isbn} onChange={(e) => {
             setIsbn(e.target.value);
             setLookupError("");
