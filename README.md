@@ -4,7 +4,11 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
 
 > **Private to you.** Your planner data stays on your computer. The only network requests are the optional ISBN lookups you trigger from My Library (see *Privacy and network use* below).
 
-> **Autosave is vital to the Breeze experience.** Every change you make is saved automatically as you go — there is no Save button and nothing is only saved when you click something. You can close the app at any time without losing your work.
+> **Autosave is vital to the Breeze experience.** Every change you make is saved automatically as you go — there is no Save button, and nothing is only saved when you click something. You can close the app at any time without losing your work.
+
+## Project status
+
+Breeze is an early personal project (version TBD). The focus is a small, polished, offline (ADHD-friendly) planner rather than a cloud service.
 
 ## Features
 
@@ -195,7 +199,3 @@ npm run tauri build -- --bundles dmg
 ### A note about macOS Gatekeeper
 
 Local builds are ad-hoc signed (`"signingIdentity": "-"` in `src-tauri/tauri.conf.json`) and are not notarized with an Apple Developer ID. On the first launch, macOS may warn that Breeze cannot be verified. You can open it from **System Settings → Privacy & Security → Open Anyway**, or right-click the app and choose **Open**.
-
-## Project status
-
-Breeze is an early personal project (version TBD). The focus is a small, polished, offline planner rather than a cloud service.
