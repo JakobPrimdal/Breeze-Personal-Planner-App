@@ -122,7 +122,8 @@ scripts/                  Helper scripts (make-icon.py builds the macOS icon)
 - Do not add dependencies unless needed; if uncertain, ask.
 - If bumping the app version, update all three places: `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
 - If adding a Tauri plugin, update `src-tauri/Cargo.toml`, `src-tauri/src/main.rs`, the permissions in `src-tauri/capabilities/`, and `package.json` as needed.
-- Keep `README.md` in sync when user-facing features, commands, or build steps change. `README.md` is for humans using/building the app; `AGENTS.md` is the contributor/agent rulebook.
+- `README.md` is for humans using/building the app; `AGENTS.md` is the contributor/agent rulebook.
+- README rule: whenever you make a change, check whether your work changes — or should change — anything documented in `README.md` (user-facing features, commands, build steps, network/privacy behavior, architecture, preferences, etc.). If so, do **not** edit `README.md` on your own: ask the user first, show them what you propose to change, and only update `README.md` after they approve.
 - Prefer feature branches for larger features and keep `main` buildable.
 
 ## Logical commits
