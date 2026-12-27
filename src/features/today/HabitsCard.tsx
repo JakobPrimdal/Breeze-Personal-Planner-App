@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { addHabit, deleteHabit, getHabits, toggleHabit, type Habit } from "./habitData";
 
-export default function HabitsCard({ date, onChanged }: { date: string; onChanged?: () => void }) {
+export default function HabitsCard({ date, onChanged, onSummary }: {
+  date: string;
+  onChanged?: () => void;
+  onSummary?: (done: number, total: number) => void;
+}) {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habit, setHabit] = useState("");
   const [error, setError] = useState("");
@@ -9,6 +13,9 @@ export default function HabitsCard({ date, onChanged }: { date: string; onChange
   const load = useCallback(() => getHabits(date).then(setHabits), [date]);
   const fail = (e: unknown) => setError(`Could not use the database: ${e}`);
   useEffect(() => { load().catch(fail); }, [load]);
+  useEffect(() => {
+    onSummary?.(habits.filter((h) => h.done).length, habits.length);
+  }, [habits, onSummary]);
   const run = (change: Promise<void>) => change.then(load).then(() => onChanged?.()).catch(fail);
 
   return (

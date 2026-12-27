@@ -17,6 +17,7 @@ export default function TodayView({ usageDays, usageError }: {
   const week = key(monday(now));
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState("");
+  const [habitProgress, setHabitProgress] = useState({ done: 0, total: 0 });
 
   const load = useCallback(async () => {
     setItems(await getWeek(week));
@@ -24,6 +25,9 @@ export default function TodayView({ usageDays, usageError }: {
   const fail = (e: unknown) => setError(`Could not use the database: ${e}`);
   useEffect(() => { load().catch(fail); }, [load]);
   const run = (change: Promise<void>) => change.then(load).catch(fail);
+  const updateHabitProgress = useCallback((done: number, total: number) => {
+    setHabitProgress((prev) => prev.done === done && prev.total === total ? prev : { done, total });
+  }, []);
 
   const today = items.filter((i) => i.date === date);
   const hour = now.getHours();
@@ -62,14 +66,20 @@ export default function TodayView({ usageDays, usageError }: {
         })}
       </div>
 
-      <div className="columns">
-        <Donut done={today.filter((i) => i.isDone).length} total={today.length} />
-        <DayCard title="Today's to-dos" className="" items={today}
-          onAdd={(t, isPriority) => run(addItem(t, week, date, isPriority))}
-          onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
-          onStar={(i) => run(updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }))}
-          onDelete={(i) => run(deleteItem(i.id))} />
-        <HabitsCard date={date} />
+      <div className="today-columns">
+        <div className="today-column">
+          <Donut done={today.filter((i) => i.isDone).length} total={today.length} />
+          <DayCard title="Today's to-dos" className="" items={today}
+            onAdd={(t, isPriority) => run(addItem(t, week, date, isPriority))}
+            onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
+            onStar={(i) => run(updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }))}
+            onDelete={(i) => run(deleteItem(i.id))} />
+        </div>
+        <div className="today-column">
+          <Donut title="Habits" empty="Add a habit to get started."
+            done={habitProgress.done} total={habitProgress.total} />
+          <HabitsCard date={date} onSummary={updateHabitProgress} />
+        </div>
       </div>
     </>
   );
