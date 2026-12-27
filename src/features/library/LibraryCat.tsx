@@ -211,7 +211,9 @@ function LibraryCat({ cat, index, total }: { cat: CatSprite; index: number; tota
         currentFrames = anim.frames;
       }
       el.style.backgroundPosition = `${-frame * SIZE}px 0`;
-      el.style.transform = `translate(${x}px, ${y}px) scaleX(${dir})`;
+      // The generated sheets sit a hair high, so nudge their paws down 1px.
+      const sink = cat.pixelated ? 0 : 1;
+      el.style.transform = `translate(${x}px, ${y + sink}px) scaleX(${dir})`;
       el.style.visibility = "visible";
     };
 
