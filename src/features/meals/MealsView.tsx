@@ -65,6 +65,37 @@ const jumpLabel = (scope: Scope) =>
 
 const cellKey = (date: string, mealType: MealType) => `${date}|${mealType}`;
 
+function AutoGrowTextarea({
+  id,
+  value,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const resize = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [value]);
+
+  return (
+    <textarea ref={ref} id={id} rows={1} value={value} placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)} />
+  );
+}
+
 function MealDayCard({
   date,
   values,
@@ -95,10 +126,10 @@ function MealDayCard({
                 {m.label}
                 {m.optional && <em>optional</em>}
               </span>
-              <input id={inputId} type="text"
+              <AutoGrowTextarea id={inputId}
                 value={values[cellKey(date, m.id)] ?? ""}
                 placeholder={m.placeholder}
-                onChange={(e) => onChange(date, m.id, e.target.value)} />
+                onChange={(text) => onChange(date, m.id, text)} />
             </label>
           );
         })}
