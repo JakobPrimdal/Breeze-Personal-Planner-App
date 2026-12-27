@@ -31,10 +31,20 @@ export default function TodayView({ usageDays, usageError }: {
 
   return (
     <>
-      <span className="script">up top</span>
-      <h1>Good {greeting}, {USER}</h1>
-      <p>{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.{" "}
-        {items.filter((i) => i.isPriority && !i.isDone).length} open priorities this week.</p>
+      <div className="today-head">
+        <div>
+          <span className="script">up top</span>
+          <h1>Good {greeting}, {USER}</h1>
+          <p>{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.{" "}
+            {items.filter((i) => i.isPriority && !i.isDone).length} open priorities this week.</p>
+        </div>
+        <div className="streak-counter"
+          aria-label={`Streak: ${usageDays ?? 0} ${usageDays === 1 ? "day" : "days"} used`}>
+          <span className="streak-label">Streak</span>
+          <strong>{usageDays ?? "—"}</strong>
+          <span>{usageDays === 1 ? "day used" : "days used"}</span>
+        </div>
+      </div>
       {error && <p role="alert">{error}</p>}
       {usageError && <p role="alert">{usageError}</p>}
 
@@ -54,16 +64,6 @@ export default function TodayView({ usageDays, usageError }: {
 
       <div className="columns">
         <Donut done={today.filter((i) => i.isDone).length} total={today.length} />
-        <section className="card streak-card" aria-label="Usage streak">
-          <header>
-            <h3>Streak</h3>
-            <span>{usageDays === 1 ? "day used" : "days used"}</span>
-          </header>
-          <div className="streak-count">
-            <strong>{usageDays ?? "—"}</strong>
-            <p>Any action on any page counts toward today.</p>
-          </div>
-        </section>
         <DayCard title="Today's to-dos" className="" items={today}
           onAdd={(t) => run(addItem(t, week, date))}
           onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}

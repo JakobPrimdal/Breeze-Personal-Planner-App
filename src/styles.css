@@ -313,7 +313,9 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .vision-board-notes textarea:focus { outline:2px solid var(--plum); outline-offset:1px; }
 .vision-board-notes-foot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 .vision-board-status { color:var(--muted); font-size:12px; }
-.streak-card { display:flex; flex-direction:column; }
-.streak-count { padding:18px 8px 0; }
-.streak-count strong { display:block; color:var(--plum); font:600 50px Fraunces,serif; line-height:1; }
-.streak-count p { margin-top:8px; color:var(--muted); font-size:13px; line-height:1.4; }
+.today-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+.today-head > div:first-child { min-width:0; }
+.today-head h1 { margin-bottom:12px; }
+.streak-counter { display:flex; align-items:baseline; flex:none; gap:5px; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--muted); font-size:12px; font-weight:600; }
+.streak-counter .streak-label { color:var(--plum); }
+.streak-counter strong { color:var(--plum); font:600 20px Fraunces,serif; line-height:1; }
