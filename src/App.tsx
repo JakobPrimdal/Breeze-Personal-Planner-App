@@ -99,7 +99,7 @@ export default function App() {
               shelfStyle={shelfStyle} onShelfStyleChange={setShelfStyle} />
             <small>Private to you</small>
             <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
-              Version 1.0
+              Version 0.1
             </small>
           </div>
         </nav>
