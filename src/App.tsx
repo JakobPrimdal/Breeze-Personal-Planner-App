@@ -3,6 +3,7 @@ import TodayView from "./features/today/TodayView";
 import WeekView from "./features/week/WeekView";
 import CalendarView from "./features/calendar/CalendarView";
 import GoalsView from "./features/goals/GoalsView";
+import VisionBoardView from "./features/visionBoard/VisionBoardView";
 import LibraryView from "./features/library/LibraryView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
 import SettingsMenu from "./shared/SettingsMenu";
@@ -19,7 +20,7 @@ import {
   type CustomPage,
 } from "./features/custom/customPagesData";
 
-const pages: NavPage[] = ["Today", "This Week", "Calendar", "Goals", "My Library"];
+const pages: NavPage[] = ["Today", "This Week", "Calendar", "Goals", "Vision Board", "My Library"];
 
 export default function App() {
   const [page, setPage] = useState<string>("Today");
@@ -108,6 +109,7 @@ export default function App() {
             : page === "This Week" ? <WeekView />
             : page === "Calendar" ? <CalendarView />
             : page === "Goals" ? <GoalsView />
+            : page === "Vision Board" ? <VisionBoardView />
             : page === "My Library" ? <LibraryView shelfStyle={shelfStyle} />
             : activeCustomPage ? (
               <CustomPageView page={activeCustomPage}
