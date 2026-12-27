@@ -22,7 +22,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
   - Daily goals
   - Library shelf
 - **Reorderable sidebar** — drag pages up and down in the sidebar to rearrange them. Built-in pages stay above the “My pages” label and custom pages stay below it; your order is remembered locally.
-- **Color schemes** — seven themes (Rose, Ocean, Forest, Lavender, Sunset, Buttercup, and Midnight), applied across the whole app.
+- **Color schemes** — seven base themes (Rose, Ocean, Forest, Lavender, Sunset, Buttercup, and Midnight) plus four seasonal schemes (Spring, Summer, Fall, and Christmas) in their own **Seasonal schemes** section, all applied across the whole app.
 - **Autosave by default** — adding, editing, ticking, deleting, and reordering all save automatically as you go. There is no separate save step and no way to accidentally lose changes by forgetting to click Save.
 - **Local persistence** — planner data is saved in a local SQLite database, so it survives restarts and works offline.
 
