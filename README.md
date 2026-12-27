@@ -19,6 +19,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
   - Progress donut
   - Daily goals
   - Library shelf
+- **Reorderable sidebar** — drag pages up and down in the sidebar to rearrange them. Built-in pages stay above the “My pages” label and custom pages stay below it; your order is remembered locally.
 - **Color schemes** — seven themes (Rose, Ocean, Forest, Lavender, Sunset, Buttercup, and Midnight), applied across the whole app.
 - **Local persistence** — planner data is saved in a local SQLite database, so it survives restarts and works offline.
 
@@ -49,6 +50,7 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   │   ├── dates.ts            # Local-date helpers (day/week/month/year keys)
 │   │   ├── types.ts            # Shared domain types
 │   │   ├── theme.ts            # Color scheme list and persistence
+│   │   ├── navOrder.ts         # Sidebar built-in page order persistence
 │   │   ├── SettingsMenu.tsx    # Sidebar settings popover
 │   │   └── NavIcon.tsx         # Inline SVG navigation icons
 │   ├── features/
