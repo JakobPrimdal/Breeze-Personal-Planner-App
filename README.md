@@ -30,10 +30,6 @@ Breeze is an early personal project (version TBD). The focus is a small, polishe
 - **Autosave by default** — adding, editing, ticking, deleting, and reordering all save automatically as you go. There is no separate save step and no way to accidentally lose changes by forgetting to click Save.
 - **Local persistence** — planner data is saved in a local SQLite database, so it survives restarts and works offline, except for the optional ISBN lookup on My Library.
 
-## Built with OpenCode and free AI models
-
-Breeze was developed with the help of [OpenCode](https://opencode.ai) and free AI models. The project is a practical example of building a polished, local-first desktop application through human–AI collaboration.
-
 ## Tech stack
 
 - **Desktop shell:** [Tauri 2](https://tauri.app/) (Rust)
@@ -199,3 +195,7 @@ npm run tauri build -- --bundles dmg
 ### A note about macOS Gatekeeper
 
 Local builds are ad-hoc signed (`"signingIdentity": "-"` in `src-tauri/tauri.conf.json`) and are not notarized with an Apple Developer ID. On the first launch, macOS may warn that Breeze cannot be verified. You can open it from **System Settings → Privacy & Security → Open Anyway**, or right-click the app and choose **Open**.
+
+## Built with OpenCode and free AI models
+
+Breeze was developed with the help of [OpenCode](https://opencode.ai) and free AI models. The project is a practical example of building a polished, local-first desktop application through human–AI collaboration.
