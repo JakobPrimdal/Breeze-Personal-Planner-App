@@ -10,10 +10,10 @@ export async function getItemsInRange(from: string, to: string) {
     "SELECT * FROM items WHERE date IS NOT NULL AND date >= $1 AND date <= $2 ORDER BY date, id",
     [from, to]);
 }
-export async function addItem(title: string, week: string, date: string | null) {
+export async function addItem(title: string, week: string, date: string | null, isPriority = date == null) {
   await (await getDb()).execute(
     "INSERT INTO items (title, week, date, isPriority) VALUES ($1, $2, $3, $4)",
-    [title, week, date, date ? 0 : 1]);
+    [title, week, date, isPriority ? 1 : 0]);
 }
 export async function updateItem(i: Item) {
   await (await getDb()).execute("UPDATE items SET isDone = $1, isPriority = $2 WHERE id = $3",
