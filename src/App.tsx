@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { key } from "./shared/dates";
+import { getUsageDays, recordUsageDay } from "./features/today/streakData";
 import TodayView from "./features/today/TodayView";
 import WeekView from "./features/week/WeekView";
 import CalendarView from "./features/calendar/CalendarView";
@@ -35,6 +37,34 @@ export default function App() {
   useEffect(() => { applyTheme(theme); }, [theme]);
   const [shelfStyle, setShelfStyle] = useState<ShelfStyle>(() => getStoredShelfStyle());
   useEffect(() => { saveShelfStyle(shelfStyle); }, [shelfStyle]);
+  const [usageDays, setUsageDays] = useState<number | null>(null);
+  const [usageError, setUsageError] = useState("");
+  const recordedDate = useRef("");
+
+  // Using the app in any way records today as a day used (once per day)
+  const recordUsage = useCallback(() => {
+    const today = key(new Date());
+    if (recordedDate.current === today) return;
+    recordedDate.current = today;
+    recordUsageDay(today)
+      .then(getUsageDays)
+      .then((days) => { setUsageDays(days); setUsageError(""); })
+      .catch((e: unknown) => {
+        recordedDate.current = "";
+        setUsageError(`Could not record today's use: ${e}`);
+      });
+  }, []);
+  useEffect(() => {
+    recordUsage();
+    window.addEventListener("pointerdown", recordUsage);
+    window.addEventListener("keydown", recordUsage);
+    window.addEventListener("wheel", recordUsage, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", recordUsage);
+      window.removeEventListener("keydown", recordUsage);
+      window.removeEventListener("wheel", recordUsage);
+    };
+  }, [recordUsage]);
 
   const loadPages = useCallback(() => getCustomPages().then(setCustomPages), []);
   useEffect(() => {
@@ -105,7 +135,7 @@ export default function App() {
         </nav>
         <main>
           {pageError && <p role="alert">{pageError}</p>}
-          {page === "Today" ? <TodayView />
+          {page === "Today" ? <TodayView usageDays={usageDays} usageError={usageError} />
             : page === "This Week" ? <WeekView />
             : page === "Calendar" ? <CalendarView />
             : page === "Goals" ? <GoalsView />
@@ -116,7 +146,7 @@ export default function App() {
                 onEdit={() => setPageForm({ page: activeCustomPage })}
                 onDelete={() => { void removePage(activeCustomPage.id); }} />
             )
-            : <TodayView />}
+            : <TodayView usageDays={usageDays} usageError={usageError} />}
         </main>
       </div>
       {pageForm && (

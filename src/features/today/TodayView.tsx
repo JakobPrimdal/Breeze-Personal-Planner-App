@@ -8,7 +8,10 @@ import Donut from "./Donut";
 
 const USER = "Cece <3";
 
-export default function TodayView() {
+export default function TodayView({ usageDays, usageError }: {
+  usageDays: number | null;
+  usageError?: string;
+}) {
   const now = new Date();
   const date = key(now);
   const week = key(monday(now));
@@ -33,6 +36,7 @@ export default function TodayView() {
       <p>{now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.{" "}
         {items.filter((i) => i.isPriority && !i.isDone).length} open priorities this week.</p>
       {error && <p role="alert">{error}</p>}
+      {usageError && <p role="alert">{usageError}</p>}
 
       <div className="days">
         {[0, 1, 2, 3, 4, 5, 6].map((n) => {
@@ -50,6 +54,16 @@ export default function TodayView() {
 
       <div className="columns">
         <Donut done={today.filter((i) => i.isDone).length} total={today.length} />
+        <section className="card streak-card" aria-label="Usage streak">
+          <header>
+            <h3>Streak</h3>
+            <span>{usageDays === 1 ? "day used" : "days used"}</span>
+          </header>
+          <div className="streak-count">
+            <strong>{usageDays ?? "—"}</strong>
+            <p>Any action on any page counts toward today.</p>
+          </div>
+        </section>
         <DayCard title="Today's to-dos" className="" items={today}
           onAdd={(t) => run(addItem(t, week, date))}
           onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
