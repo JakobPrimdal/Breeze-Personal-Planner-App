@@ -24,7 +24,7 @@ This app must remain a fully **local** application when finished.
 - Do **not** implement anything that calls external APIs, makes network requests, or depends on internet access, unless the user explicitly asks for it.
 - Do not add analytics, telemetry, crash reporting, cloud sync, remote auth, CDN scripts/styles/fonts, or auto-update/network dependencies on your own.
 - Fonts and assets must stay bundled locally (the project uses `@fontsource/*` packages).
-- SQLite uses `Database.load("sqlite:planner.db")`; relative paths are stored in the app's own local data folder for each user. The project-root `planner.db` and its `-wal`/`-shm` sidecars are gitignored. Keep the database local and self-contained; do not add path assumptions or external storage.
+- SQLite uses `Database.load("sqlite:planner.db")`; relative paths are stored in the app's own local data folder for each user. Local dev database copies live in the gitignored `.data/` folder (with root-level `planner.db*` files also ignored). Keep the database local and self-contained; do not add path assumptions or external storage.
 - If a task seems to require any network or external service, **ask the user first** rather than guessing.
 
 ## Saving rule (important)
@@ -69,6 +69,9 @@ src-tauri/
   tauri.conf.json         App identity, window settings, bundle targets, icons
   capabilities/           Tauri permissions
   icons/                  App icons
+assets/                   Source app icon artwork
+scripts/                  Helper scripts (make-icon.py builds the macOS icon)
+.data/                    Local dev database copies (gitignored)
 ```
 
 ### Data layer rules

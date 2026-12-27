@@ -71,6 +71,9 @@ Breeze is a single-window Tauri desktop app. The React frontend renders all page
 │   ├── tauri.conf.json         # App identity, window settings, bundle targets, icons
 │   ├── capabilities/           # Tauri permissions
 │   └── icons/                  # App icons
+├── assets/                     # Source app icon artwork
+├── scripts/                    # Helper scripts (make-icon.py builds the macOS icon)
+├── .data/                      # Local dev database copies (gitignored)
 ├── AGENTS.md                   # Repository conventions for coding agents
 └── package.json
 ```

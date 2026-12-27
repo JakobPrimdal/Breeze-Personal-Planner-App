@@ -26,7 +26,8 @@ pnpm-debug.log*
 src-tauri/target/
 src-tauri/gen/
 
-# Local SQLite database (stored in the project root)
+# Local SQLite database (dev copies live in .data/)
+/.data/
 /planner.db
 /planner.db-shm
 /planner.db-wal
