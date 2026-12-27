@@ -261,7 +261,7 @@ export default function App() {
       <div className="app">
         <nav>
           <h2>Breeze</h2>
-          <div className="christmas-lights" aria-hidden="true">
+          <div className="season-decor" aria-hidden="true">
             {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
           </div>
           {builtinPages.map((p) => {

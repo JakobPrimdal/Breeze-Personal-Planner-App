@@ -88,6 +88,8 @@ html[data-theme="spring"] {
   --shelf-1:#e3f0dc; --shelf-2:#d3e6ca; --wood-1:#c49a6c; --wood-2:#8d6542; --wood-dark-1:#5a3a24; --wood-dark-2:#2f1d12;
   --shadow-faint:#3f7d4f14; --shadow-soft:#1f332533; --shadow-strong:#1f332555; --backdrop:#1f332570;
   --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+  --decor-petal-1:#f6b8cf; --decor-petal-2:#fff1f6; --decor-petal-3:#e4c4f0; --decor-petal-4:#ffd7c4;
+  --decor-center:#f2c14e;
 }
 html[data-theme="summer"] {
   /* Sunny aqua background with peach headers and deep teal accents */
@@ -100,6 +102,7 @@ html[data-theme="summer"] {
   --shelf-1:#d6eceb; --shelf-2:#c4e2e0; --wood-1:#d3a574; --wood-2:#9c6d42; --wood-dark-1:#5a3a24; --wood-dark-2:#2f1d12;
   --shadow-faint:#0e6b7414; --shadow-soft:#18343833; --shadow-strong:#18343855; --backdrop:#18343870;
   --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+  --decor-sun:#ffd66b; --decor-ray:#ffb64d; --decor-glow:#ffd66b55;
 }
 html[data-theme="fall"] {
   /* Warm amber background with maple-rust accents */
@@ -112,6 +115,8 @@ html[data-theme="fall"] {
   --shelf-1:#f0d7bd; --shelf-2:#e4c3a2; --wood-1:#b97845; --wood-2:#7e4b28; --wood-dark-1:#4a2a17; --wood-dark-2:#26140b;
   --shadow-faint:#8a3f1d14; --shadow-soft:#35211433; --shadow-strong:#35211455; --backdrop:#35211470;
   --nav-hover:#ffffff1c; --nav-active:#ffffff30;
+  --decor-leaf-1:#c9482f; --decor-leaf-2:#dc7a2d; --decor-leaf-3:#e9b93f; --decor-leaf-4:#9a5b27;
+  --decor-stem:#5e3a1f;
 }
 html[data-theme="christmas"] {
   /* Evergreen sidebar, holly-red accents, cream pages and gold highlights */
@@ -127,35 +132,93 @@ html[data-theme="christmas"] {
   --light-red:#e2554f; --light-gold:#f2cc63; --light-cream:#fff0c2; --light-green:#7fcf8b;
   --light-wire:#123d28; --light-glow:#ffd97a55;
 }
-.christmas-lights { display:none; }
-html[data-theme="christmas"] .christmas-lights {
+.season-decor { display:none; }
+html[data-theme="christmas"] .season-decor,
+html[data-theme="fall"] .season-decor,
+html[data-theme="summer"] .season-decor,
+html[data-theme="spring"] .season-decor {
   display:flex; align-items:flex-start; justify-content:space-between;
   position:relative; height:22px; margin:-12px 6px 0; padding:0 2px; pointer-events:none;
 }
-html[data-theme="christmas"] .christmas-lights::before {
+html[data-theme="christmas"] .season-decor::before {
   content:""; position:absolute; left:0; right:0; top:0; height:8px;
   border-bottom:2px solid var(--light-wire); border-radius:0 0 50% 50% / 0 0 100% 100%;
 }
-html[data-theme="christmas"] .christmas-lights i {
+html[data-theme="christmas"] .season-decor i {
   position:relative; display:block; flex:none; width:9px; height:12px;
   border-radius:50% 50% 46% 46%; background:var(--light-red);
   box-shadow:0 0 8px var(--light-glow);
 }
-html[data-theme="christmas"] .christmas-lights i::before {
+html[data-theme="christmas"] .season-decor i::before {
   content:""; position:absolute; top:-5px; left:50%; width:5px; height:5px;
   margin-left:-2.5px; border-radius:2px; background:var(--light-wire);
 }
-html[data-theme="christmas"] .christmas-lights i:nth-child(4n+1) { background:var(--light-red); }
-html[data-theme="christmas"] .christmas-lights i:nth-child(4n+2) { background:var(--light-gold); }
-html[data-theme="christmas"] .christmas-lights i:nth-child(4n+3) { background:var(--light-cream); }
-html[data-theme="christmas"] .christmas-lights i:nth-child(4n) { background:var(--light-green); }
-html[data-theme="christmas"] .christmas-lights i:nth-child(1),
-html[data-theme="christmas"] .christmas-lights i:nth-child(7) { margin-top:3px; }
-html[data-theme="christmas"] .christmas-lights i:nth-child(2),
-html[data-theme="christmas"] .christmas-lights i:nth-child(6) { margin-top:6px; }
-html[data-theme="christmas"] .christmas-lights i:nth-child(3),
-html[data-theme="christmas"] .christmas-lights i:nth-child(5) { margin-top:8px; }
-html[data-theme="christmas"] .christmas-lights i:nth-child(4) { margin-top:9px; }
+html[data-theme="christmas"] .season-decor i:nth-child(4n+1) { background:var(--light-red); }
+html[data-theme="christmas"] .season-decor i:nth-child(4n+2) { background:var(--light-gold); }
+html[data-theme="christmas"] .season-decor i:nth-child(4n+3) { background:var(--light-cream); }
+html[data-theme="christmas"] .season-decor i:nth-child(4n) { background:var(--light-green); }
+html[data-theme="christmas"] .season-decor i:nth-child(1),
+html[data-theme="christmas"] .season-decor i:nth-child(7) { margin-top:3px; }
+html[data-theme="christmas"] .season-decor i:nth-child(2),
+html[data-theme="christmas"] .season-decor i:nth-child(6) { margin-top:6px; }
+html[data-theme="christmas"] .season-decor i:nth-child(3),
+html[data-theme="christmas"] .season-decor i:nth-child(5) { margin-top:8px; }
+html[data-theme="christmas"] .season-decor i:nth-child(4) { margin-top:9px; }
+html[data-theme="fall"] .season-decor i {
+  position:relative; display:block; flex:none; width:11px; height:11px;
+  border-radius:0 70% 0 70%; background:var(--decor-leaf-1);
+  box-shadow:0 1px 3px var(--shadow-soft);
+}
+html[data-theme="fall"] .season-decor i::after {
+  content:""; position:absolute; left:15%; top:50%; width:70%; height:1px;
+  background:var(--decor-stem); opacity:.5; transform:rotate(45deg); transform-origin:center;
+}
+html[data-theme="fall"] .season-decor i:nth-child(4n+1) { background:var(--decor-leaf-1); }
+html[data-theme="fall"] .season-decor i:nth-child(4n+2) { background:var(--decor-leaf-2); }
+html[data-theme="fall"] .season-decor i:nth-child(4n+3) { background:var(--decor-leaf-3); }
+html[data-theme="fall"] .season-decor i:nth-child(4n) { background:var(--decor-leaf-4); }
+html[data-theme="fall"] .season-decor i:nth-child(1) { margin-top:4px; transform:rotate(-25deg); }
+html[data-theme="fall"] .season-decor i:nth-child(2) { margin-top:1px; transform:rotate(20deg) scale(.9); }
+html[data-theme="fall"] .season-decor i:nth-child(3) { margin-top:6px; transform:rotate(-10deg); }
+html[data-theme="fall"] .season-decor i:nth-child(4) { margin-top:2px; transform:rotate(35deg) scale(1.05); }
+html[data-theme="fall"] .season-decor i:nth-child(5) { margin-top:5px; transform:rotate(-35deg) scale(.92); }
+html[data-theme="fall"] .season-decor i:nth-child(6) { margin-top:1px; transform:rotate(15deg); }
+html[data-theme="fall"] .season-decor i:nth-child(7) { margin-top:4px; transform:rotate(-15deg) scale(.9); }
+html[data-theme="spring"] .season-decor i {
+  position:relative; display:block; flex:none; width:6px; height:6px;
+  border-radius:50%; background:var(--decor-center);
+  box-shadow:0 -5px 0 0 var(--decor-petal), 0 5px 0 0 var(--decor-petal),
+    -5px 0 0 0 var(--decor-petal), 5px 0 0 0 var(--decor-petal);
+}
+html[data-theme="spring"] .season-decor i:nth-child(4n+1) { --decor-petal:var(--decor-petal-1); }
+html[data-theme="spring"] .season-decor i:nth-child(4n+2) { --decor-petal:var(--decor-petal-2); }
+html[data-theme="spring"] .season-decor i:nth-child(4n+3) { --decor-petal:var(--decor-petal-3); }
+html[data-theme="spring"] .season-decor i:nth-child(4n) { --decor-petal:var(--decor-petal-4); }
+html[data-theme="spring"] .season-decor i:nth-child(1) { margin-top:5px; transform:rotate(0deg); }
+html[data-theme="spring"] .season-decor i:nth-child(2) { margin-top:7px; transform:rotate(20deg) scale(.9); }
+html[data-theme="spring"] .season-decor i:nth-child(3) { margin-top:8px; transform:rotate(40deg); }
+html[data-theme="spring"] .season-decor i:nth-child(4) { margin-top:9px; transform:rotate(15deg) scale(1.08); }
+html[data-theme="spring"] .season-decor i:nth-child(5) { margin-top:8px; transform:rotate(30deg) scale(.92); }
+html[data-theme="spring"] .season-decor i:nth-child(6) { margin-top:7px; transform:rotate(10deg); }
+html[data-theme="spring"] .season-decor i:nth-child(7) { margin-top:5px; transform:rotate(45deg) scale(.95); }
+html[data-theme="summer"] .season-decor i {
+  position:relative; display:block; flex:none; width:10px; height:10px;
+  border-radius:50%; background:var(--decor-sun); box-shadow:0 0 7px var(--decor-glow);
+}
+html[data-theme="summer"] .season-decor i::before,
+html[data-theme="summer"] .season-decor i::after {
+  content:""; position:absolute; left:50%; top:-4px; width:2px; height:18px; margin-left:-1px;
+  border-radius:999px;
+  background:linear-gradient(to bottom, var(--decor-ray) 0 4px, transparent 4px 14px, var(--decor-ray) 14px 18px);
+}
+html[data-theme="summer"] .season-decor i::after { transform:rotate(90deg); }
+html[data-theme="summer"] .season-decor i:nth-child(1) { margin-top:5px; transform:rotate(15deg); }
+html[data-theme="summer"] .season-decor i:nth-child(2) { margin-top:4px; transform:rotate(0deg) scale(.9); }
+html[data-theme="summer"] .season-decor i:nth-child(3) { margin-top:4px; transform:rotate(30deg); }
+html[data-theme="summer"] .season-decor i:nth-child(4) { margin-top:6px; transform:rotate(45deg) scale(1.05); }
+html[data-theme="summer"] .season-decor i:nth-child(5) { margin-top:4px; transform:rotate(20deg) scale(.95); }
+html[data-theme="summer"] .season-decor i:nth-child(6) { margin-top:4px; transform:rotate(0deg); }
+html[data-theme="summer"] .season-decor i:nth-child(7) { margin-top:5px; transform:rotate(35deg) scale(.9); }
 * { box-sizing:border-box; margin:0; padding:0; }
 body { font-family:"DM Sans",sans-serif; background:var(--blush); color:var(--ink); }
 h1,h2,h3 { font-family:Fraunces,serif; }
