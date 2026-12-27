@@ -29,6 +29,15 @@ export async function addBook(b: NewBook) {
     [b.title, b.author, b.cover, b.finished, b.rating, b.genre, b.pages, b.notes, b.series,
       b.isbn, b.price, b.currency, b.description]);
 }
+export async function updateBook(b: Book) {
+  await (await getDb()).execute(
+    `UPDATE books SET title = $1, author = $2, series = $3, cover = $4, finished = $5,
+       rating = $6, genre = $7, pages = $8, notes = $9, isbn = $10, price = $11,
+       currency = $12, description = $13
+     WHERE id = $14`,
+    [b.title, b.author, b.series, b.cover, b.finished, b.rating, b.genre, b.pages,
+      b.notes, b.isbn, b.price, b.currency, b.description, b.id]);
+}
 export async function deleteBook(id: number) {
   await (await getDb()).execute("DELETE FROM books WHERE id = $1", [id]);
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fromKey, medium, short } from "../../shared/dates";
-import { addBook, deleteBook, getBooks, type Book, type NewBook } from "./booksData";
+import { addBook, deleteBook, getBooks, updateBook, type Book, type NewBook } from "./booksData";
 import BookCover from "./BookCover";
 import BookForm from "./BookForm";
 import LibraryCat from "./LibraryCat";
@@ -22,10 +22,11 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-function BookDetail({ book, seed, onClose, onDelete }: {
+function BookDetail({ book, seed, onClose, onEdit, onDelete }: {
   book: Book;
   seed: number;
   onClose: () => void;
+  onEdit: () => void;
   onDelete: () => void;
 }) {
   return (
@@ -60,7 +61,10 @@ function BookDetail({ book, seed, onClose, onDelete }: {
             </div>
           )}
           {book.notes && <blockquote className="book-notes">{book.notes}</blockquote>}
-          <button type="button" className="btn-danger" onClick={onDelete}>Remove from library</button>
+          <div className="book-detail-actions">
+            <button type="button" className="btn-secondary" onClick={onEdit}>Edit book</button>
+            <button type="button" className="btn-danger" onClick={onDelete}>Remove from library</button>
+          </div>
         </div>
       </div>
     </div>
@@ -75,6 +79,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
   const [books, setBooks] = useState<Book[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
+  const [editing, setEditing] = useState<Book | null>(null);
   const [error, setError] = useState("");
   const [sort, setSort] = useState<BookSort>(() => getStoredBookSort());
 
@@ -89,6 +94,10 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
     await addBook(book);
     await load();
   };
+  const update = useCallback(async (book: Book) => {
+    await updateBook(book);
+    await load();
+  }, [load]);
   const remove = (book: Book) => {
     run(deleteBook(book.id));
     setSelected(null);
@@ -100,6 +109,13 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
+
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setEditing(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing]);
 
   // Shelves are derived from the current sort, so changing the sort adds or
   // removes shelves automatically.
@@ -160,7 +176,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
         {showForm && (
           <section className="card book-form-card">
             <header><h3>Add a finished book</h3><span>for your shelf</span></header>
-            <BookForm onAdd={add} onSaved={() => setShowForm(false)} onCancel={() => setShowForm(false)} />
+            <BookForm onAdd={add} onDone={() => setShowForm(false)} />
           </section>
         )}
 
@@ -206,7 +222,22 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
 
       {selected && (
         <BookDetail book={selected} seed={books.findIndex((b) => b.id === selected.id)}
-          onClose={() => setSelected(null)} onDelete={() => remove(selected)} />
+          onClose={() => setSelected(null)}
+          onEdit={() => { setEditing(selected); setSelected(null); }}
+          onDelete={() => remove(selected)} />
+      )}
+
+      {editing && (
+        <div className="modal-backdrop" onClick={() => setEditing(null)}>
+          <div className="modal card book-edit-modal" role="dialog" aria-modal="true"
+            aria-label={`Edit ${editing.title}`} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="modal-close" aria-label="Close"
+              onClick={() => setEditing(null)}>×</button>
+            <span className="script">edit book</span>
+            <h2>{editing.title}</h2>
+            <BookForm book={editing} onUpdate={update} onDone={() => setEditing(null)} />
+          </div>
+        </div>
       )}
     </>
   );

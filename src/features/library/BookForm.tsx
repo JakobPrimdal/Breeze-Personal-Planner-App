@@ -1,35 +1,48 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { key } from "../../shared/dates";
-import type { NewBook } from "./booksData";
+import type { Book, NewBook } from "./booksData";
 import { downloadCoverDataUrl, lookupBookByIsbn } from "./googleBooks";
 import { formatPrice } from "./libraryValue";
 import { shrinkImage } from "./image";
 
 interface Props {
-  onAdd: (book: NewBook) => Promise<void>;
-  onSaved: () => void;
-  onCancel: () => void;
+  book?: Book;
+  onAdd?: (book: NewBook) => Promise<void>;
+  onUpdate?: (book: Book) => Promise<void>;
+  onDone: () => void;
 }
 
-export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
-  const [title, setTitle] = useState("");
-  const [author, setAuthor] = useState("");
-  const [series, setSeries] = useState("");
-  const [finished, setFinished] = useState(() => key(new Date()));
-  const [genre, setGenre] = useState("");
-  const [pages, setPages] = useState("");
-  const [rating, setRating] = useState(0);
-  const [notes, setNotes] = useState("");
-  const [cover, setCover] = useState<string | null>(null);
-  const [isbn, setIsbn] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState<{ amount: number; currency: string } | null>(null);
+export default function BookForm({ book, onAdd, onUpdate, onDone }: Props) {
+  const isEdit = Boolean(book);
+  const [title, setTitle] = useState(book?.title ?? "");
+  const [author, setAuthor] = useState(book?.author ?? "");
+  const [series, setSeries] = useState(book?.series ?? "");
+  const [finished, setFinished] = useState(() => book?.finished ?? key(new Date()));
+  const [genre, setGenre] = useState(book?.genre ?? "");
+  const [pages, setPages] = useState(book?.pages != null ? String(book.pages) : "");
+  const [rating, setRating] = useState(book?.rating ?? 0);
+  const [notes, setNotes] = useState(book?.notes ?? "");
+  const [cover, setCover] = useState<string | null>(book?.cover ?? null);
+  const [isbn, setIsbn] = useState(book?.isbn ?? "");
+  const [description, setDescription] = useState(book?.description ?? "");
+  const [price, setPrice] = useState<{ amount: number; currency: string } | null>(
+    book && book.price != null && book.currency
+      ? { amount: book.price, currency: book.currency }
+      : null);
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupMessage, setLookupMessage] = useState("");
   const [lookupError, setLookupError] = useState("");
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const skipInitialSave = useRef(true);
+  const pendingTimer = useRef<number | null>(null);
+  const pendingSave = useRef<Book | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const saveSeq = useRef(0);
+  const mountedRef = useRef(true);
 
   const lookup = async () => {
     if (!isbn.trim()) { setLookupError("Please enter an ISBN first."); return; }
@@ -46,13 +59,15 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
       setDescription(result.description);
       setPrice(result.price);
       let coverNote = "";
-      let nextCover: string | null = null;
+      let nextCover: string | null = cover;
       if (result.coverUrl) {
         try {
           nextCover = await downloadCoverDataUrl(result.coverUrl);
         } catch {
           coverNote = " The cover picture could not be downloaded.";
         }
+      } else if (!isEdit) {
+        nextCover = null;
       }
       setCover(nextCover);
       const priceNote = result.price
@@ -89,8 +104,97 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
     }
   };
 
+  // Edit mode saves automatically as fields change; the Done button only closes.
+  useEffect(() => {
+    if (!book || !onUpdate) return;
+    if (skipInitialSave.current) {
+      skipInitialSave.current = false;
+      return;
+    }
+    const cancelPending = () => {
+      if (pendingTimer.current !== null) {
+        window.clearTimeout(pendingTimer.current);
+        pendingTimer.current = null;
+      }
+      pendingSave.current = null;
+    };
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      cancelPending();
+      setSaveStatus("idle");
+      setFormError("Please enter a title to save your changes.");
+      return;
+    }
+    if (!finished) {
+      cancelPending();
+      setSaveStatus("idle");
+      setFormError("Please pick the date you finished the book.");
+      return;
+    }
+    const pageCount = pages.trim() ? Math.floor(Number(pages)) : null;
+    if (pageCount !== null && (!Number.isFinite(pageCount) || pageCount < 1)) {
+      cancelPending();
+      setSaveStatus("idle");
+      setFormError("Pages must be a positive number.");
+      return;
+    }
+    setFormError("");
+    const next: Book = {
+      id: book.id,
+      title: cleanTitle,
+      author: author.trim(),
+      series: series.trim(),
+      cover,
+      finished,
+      rating,
+      genre: genre.trim(),
+      pages: pageCount,
+      notes: notes.trim(),
+      isbn: isbn.trim(),
+      price: price?.amount ?? null,
+      currency: price?.currency ?? "",
+      description,
+    };
+    pendingSave.current = next;
+    setSaveStatus("saving");
+    const seq = ++saveSeq.current;
+    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
+    pendingTimer.current = window.setTimeout(() => {
+      pendingTimer.current = null;
+      const toSave = pendingSave.current;
+      if (!toSave) return;
+      pendingSave.current = null;
+      saveQueue.current = saveQueue.current
+        .then(() => onUpdate(toSave))
+        .then(() => {
+          if (mountedRef.current && saveSeq.current === seq) setSaveStatus("saved");
+        })
+        .catch((err: unknown) => {
+          if (mountedRef.current && saveSeq.current === seq) {
+            setSaveStatus("idle");
+            setFormError(`Could not save changes: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        });
+    }, 350);
+  }, [book, onUpdate, title, author, series, finished, genre, pages, rating, notes, cover, isbn, description, price]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (pendingTimer.current !== null) {
+        window.clearTimeout(pendingTimer.current);
+        pendingTimer.current = null;
+      }
+      const pending = pendingSave.current;
+      pendingSave.current = null;
+      if (pending && onUpdate) void onUpdate(pending);
+    };
+  }, [onUpdate]);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isEdit) return;
     const cleanTitle = title.trim();
     if (!cleanTitle) { setFormError("Please enter a title."); return; }
     if (!finished) { setFormError("Please pick the date you finished the book."); return; }
@@ -99,6 +203,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
       setFormError("Pages must be a positive number.");
       return;
     }
+    if (!onAdd) { setFormError("Could not save the book."); return; }
     setBusy(true);
     setFormError("");
     try {
@@ -117,7 +222,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
         currency: price?.currency ?? "",
         description,
       });
-      onSaved();
+      onDone();
     } catch (err) {
       setFormError(`Could not save the book: ${err instanceof Error ? err.message : String(err)}`);
       setBusy(false);
@@ -125,7 +230,7 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
   };
 
   return (
-    <form className="book-form" onSubmit={submit}>
+    <form className="book-form" onSubmit={(e) => { void submit(e); }}>
       <div className="isbn-lookup">
         <label className="field isbn-field">
           <span>ISBN <em>(optional — look up title, cover &amp; average price)</em></span>
@@ -216,12 +321,25 @@ export default function BookForm({ onAdd, onSaved, onCancel }: Props) {
       </div>
 
       {formError && <p className="form-error" role="alert">{formError}</p>}
-      <div className="form-actions">
-        <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? "Saving…" : "Add to shelf"}
-        </button>
-        <button type="button" className="btn-ghost" onClick={onCancel} disabled={busy}>Cancel</button>
-      </div>
+      {isEdit ? (
+        <div className="form-actions">
+          <button type="button" className="btn-primary" onClick={onDone}>Done</button>
+          <span className="autosave-status" role="status" aria-live="polite">
+            {saveStatus === "saving"
+              ? "Saving…"
+              : saveStatus === "saved"
+                ? "Saved automatically"
+                : "Changes save automatically"}
+          </span>
+        </div>
+      ) : (
+        <div className="form-actions">
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? "Saving…" : "Add to shelf"}
+          </button>
+          <button type="button" className="btn-ghost" onClick={onDone} disabled={busy}>Cancel</button>
+        </div>
+      )}
     </form>
   );
 }
