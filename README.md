@@ -3,6 +3,8 @@
 Breeze is a private, local-first personal planner for macOS. It brings your daily to-dos, weekly priorities, calendar, habits, habit tracking, goals, vision board, and reading library together in one calm desktop app — with everything stored on your own computer = no accounts, cloud sync, telemetry, or internet connection required.
 
 > **Private to you.** Breeze is designed to work completely offline.
+>
+> **Autosave is vital to the Breeze experience.** Every change you make is saved automatically as you go — there is no Save button and nothing is only saved when you click something. You can close the app at any time without losing your work.
 
 ## Features
 
@@ -21,6 +23,7 @@ Breeze is a private, local-first personal planner for macOS. It brings your dail
   - Library shelf
 - **Reorderable sidebar** — drag pages up and down in the sidebar to rearrange them. Built-in pages stay above the “My pages” label and custom pages stay below it; your order is remembered locally.
 - **Color schemes** — seven themes (Rose, Ocean, Forest, Lavender, Sunset, Buttercup, and Midnight), applied across the whole app.
+- **Autosave by default** — adding, editing, ticking, deleting, and reordering all save automatically as you go. There is no separate save step and no way to accidentally lose changes by forgetting to click Save.
 - **Local persistence** — planner data is saved in a local SQLite database, so it survives restarts and works offline.
 
 ## Built with OpenCode and free AI models

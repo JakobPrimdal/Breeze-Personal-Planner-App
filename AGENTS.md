@@ -27,6 +27,15 @@ This app must remain a fully **local** application when finished.
 - SQLite uses `Database.load("sqlite:planner.db")`; relative paths are stored in the app's own local data folder for each user. The project-root `planner.db` and its `-wal`/`-shm` sidecars are gitignored. Keep the database local and self-contained; do not add path assumptions or external storage.
 - If a task seems to require any network or external service, **ask the user first** rather than guessing.
 
+## Saving rule (important)
+
+Everything must be saved automatically for the user by default. Nothing should be saved only because the user clicked something.
+
+- Every user change — editing text, ticking a checkbox, adding or deleting items, reordering pages, changing settings, uploading an image, etc. — must be written to SQLite/localStorage automatically as it happens (a short debounce is fine for typing).
+- Do not add Save/Apply buttons or require a click/confirmation to persist user data. Avoid unsaved-change states that could be lost by navigating away or closing the app.
+- Reload from the source of truth after mutations so the UI matches what was saved (see the `run`/`load` pattern in the views).
+- Confirmation dialogs are only for destructive actions; they must never be the step that saves ordinary edits.
+
 ## Architecture (follow this)
 
 ### Structure
