@@ -277,7 +277,7 @@ ANIMATION_SCALE = {
 # Small size tweaks so the cats are not all exactly the same build.
 CAT_HEIGHT_SCALE = {
     "grey-kitten-cat": 0.92,  # a little smaller
-    "tajlfe-cat": 1.14,       # a little bigger
+    "tajlfe-cat": 1.24,       # a little bigger
 }
 
 
