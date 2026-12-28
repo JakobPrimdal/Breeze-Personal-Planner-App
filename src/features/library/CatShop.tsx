@@ -34,7 +34,7 @@ export default function CatShop({ progress, onBuy, onToggleRoam }: Props) {
   };
 
   return (
-    <section className="card cat-shop" aria-label="Cat companions">
+    <div className="cat-shop">
       <div className="cat-shop-head">
         <div>
           <span className="script">reading companions</span>
@@ -110,6 +110,6 @@ export default function CatShop({ progress, onBuy, onToggleRoam }: Props) {
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }

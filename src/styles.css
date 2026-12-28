@@ -406,8 +406,8 @@ form input { width:100%; border:0; background:none; font:inherit; padding:6px; }
 .book-notes { margin:14px 0 0; padding:10px 12px; border-left:3px solid var(--pink); border-radius:0 8px 8px 0; background:var(--surface-2); color:var(--ink-soft); font-size:13.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:620px) { .shelf-books, .shelf-labels { column-gap:8px; padding:0 6px; } .book-label strong { font-size:11px; } .bookshelf.bookcase { margin:22px 8px 26px; padding:28px 12px 10px; border-width:10px; border-bottom-width:14px; } .bookshelf.bookcase::before { left:-16px; right:-16px; top:-26px; height:20px; } .bookshelf.bookcase::after { left:-15px; right:-15px; bottom:-28px; height:18px; } .bookshelf.bookcase .shelf-books, .bookshelf.bookcase .shelf-labels { padding-left:4px; padding-right:4px; } }
 .library-stage { position:relative; padding-bottom:156px; }
-.cat-shop { min-height:0; margin-top:22px; padding:16px; }
-.cat-shop-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:8px; }
+.cat-shop-modal { display:block; width:min(760px,100%); }
+.cat-shop-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:8px; padding-right:32px; }
 .cat-shop-head .script { display:block; font-size:24px; line-height:1; }
 .cat-shop-head h2 { margin:2px 0 0; font-size:24px; }
 .cat-shop-lede { margin:0 0 14px; color:var(--muted); font-size:13.5px; }

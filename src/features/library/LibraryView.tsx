@@ -90,6 +90,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
+  const [showCats, setShowCats] = useState(false);
   const [error, setError] = useState("");
   const [sort, setSort] = useState<BookSort>(() => getStoredBookSort());
 
@@ -133,6 +134,13 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [editing]);
+
+  useEffect(() => {
+    if (!showCats) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowCats(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showCats]);
 
   // Shelves are derived from the current sort, so changing the sort adds or
   // removes shelves automatically.
@@ -183,6 +191,12 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
                   {bookSorts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>
+              {progress && (
+                <button type="button" className="btn-secondary" aria-haspopup="dialog"
+                  onClick={() => setShowCats(true)}>
+                  Cats
+                </button>
+              )}
               <button type="button" className="btn-primary" onClick={() => setShowForm((v) => !v)}>
                 {showForm ? "Close" : "+ Add book"}
               </button>
@@ -235,15 +249,23 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
             </div>
           ))}
         </div>
-        {loaded && progress && (
-          <CatShop
-            progress={progress}
-            onBuy={(catId) => run(buyCat(catId))}
-            onToggleRoam={(catId, active) => run(setCatActive(catId, active))}
-          />
-        )}
         {loaded && progress && <LibraryCats activeCatIds={activeCatIds} />}
       </div>
+
+      {showCats && progress && (
+        <div className="modal-backdrop" onClick={() => setShowCats(false)}>
+          <div className="modal card cat-shop-modal" role="dialog" aria-modal="true"
+            aria-label="Cat companions" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="modal-close" aria-label="Close"
+              onClick={() => setShowCats(false)}>×</button>
+            <CatShop
+              progress={progress}
+              onBuy={(catId) => run(buyCat(catId))}
+              onToggleRoam={(catId, active) => run(setCatActive(catId, active))}
+            />
+          </div>
+        </div>
+      )}
 
       {selected && (
         <BookDetail book={selected} seed={books.findIndex((b) => b.id === selected.id)}
