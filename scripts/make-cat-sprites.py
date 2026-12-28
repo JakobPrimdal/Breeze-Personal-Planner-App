@@ -274,6 +274,12 @@ ANIMATION_SCALE = {
     "tajlfe-cat": {"walk": 1.07, "jump": 1.08, "groom": 0.91, "happy": 0.89, "rest": 1.13},
 }
 
+# Small size tweaks so the cats are not all exactly the same build.
+CAT_HEIGHT_SCALE = {
+    "grey-kitten-cat": 0.92,  # a little smaller
+    "tajlfe-cat": 1.08,       # a little bigger
+}
+
 
 def median(values: list[float]) -> float:
     ordered = sorted(values)
@@ -325,6 +331,7 @@ def main() -> None:
                         frames[i]["bbox"][3] - frames[i]["bbox"][1] + 1 for i in indexes
                     ]
         scale *= target_height / (median(idle_heights) * scale)
+        scale *= CAT_HEIGHT_SCALE.get(cat_dir.name, 1.0)
         out_cat = OUT_DIR / cat_dir.name
         out_cat.mkdir(parents=True, exist_ok=True)
         summary = []
