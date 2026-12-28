@@ -1,0 +1,120 @@
+import { getDb } from "../../shared/db";
+
+export const XP_PER_LEVEL = 100;
+
+export interface CatUnlock {
+  level: number;
+  price: number;
+}
+
+// The orange tabby is owned from the start. The remaining cats are grouped
+// across three unlock levels (2-4), and every cat on the same level costs the
+// same number of coins.
+export const catUnlocks: Record<string, CatUnlock> = {
+  "orange-tabby": { level: 1, price: 0 },
+  "brown-cat": { level: 2, price: 20 },
+  "gismo-cat": { level: 2, price: 20 },
+  "grey-kitten-cat": { level: 2, price: 20 },
+  "grey-tabby-cat": { level: 3, price: 40 },
+  "red-fluffy-cat": { level: 3, price: 40 },
+  "red-white-cat": { level: 3, price: 40 },
+  "siamese-cat": { level: 4, price: 60 },
+  "tjalfe-cat": { level: 4, price: 60 },
+};
+
+export interface OwnedCat {
+  catId: string;
+  active: boolean;
+}
+
+export interface CatProgress {
+  xp: number;
+  level: number;
+  xpIntoLevel: number;
+  coinsEarned: number;
+  coinsSpent: number;
+  coins: number;
+  owned: OwnedCat[];
+}
+
+export function levelForXp(xp: number) {
+  return 1 + Math.floor(Math.max(0, xp) / XP_PER_LEVEL);
+}
+
+export function rewardsForBook(pages: number | null) {
+  const pageCount = Math.max(0, Math.floor(pages ?? 0));
+  return {
+    xp: 10 + Math.floor(pageCount / 10),
+    coins: 5 + Math.floor(pageCount / 20),
+  };
+}
+
+// Awards every finished book that does not yet have a reward row, so books
+// already in the library count retroactively. Existing rewards stay fixed
+// when a book is later edited.
+export async function syncBookRewards() {
+  const db = await getDb();
+  const books = await db.select<{ id: number; pages: number | null }[]>(
+    "SELECT id, pages FROM books",
+  );
+  const awarded = await db.select<{ bookId: number }[]>("SELECT bookId FROM bookRewards");
+  const known = new Set(awarded.map((row) => row.bookId));
+  for (const book of books) {
+    if (known.has(book.id)) continue;
+    const reward = rewardsForBook(book.pages);
+    await db.execute(
+      "INSERT OR IGNORE INTO bookRewards (bookId, xp, coins) VALUES ($1, $2, $3)",
+      [book.id, reward.xp, reward.coins],
+    );
+  }
+}
+
+export async function getCatProgress(): Promise<CatProgress> {
+  const db = await getDb();
+  const [totals] = await db.select<{ xp: number; coins: number }[]>(
+    "SELECT COALESCE(SUM(xp), 0) AS xp, COALESCE(SUM(coins), 0) AS coins FROM bookRewards",
+  );
+  const [spent] = await db.select<{ total: number }[]>(
+    "SELECT COALESCE(SUM(pricePaid), 0) AS total FROM ownedCats",
+  );
+  const ownedRows = await db.select<{ catId: string; active: number }[]>(
+    "SELECT catId, active FROM ownedCats ORDER BY rowid",
+  );
+  const xp = totals?.xp ?? 0;
+  const coinsEarned = totals?.coins ?? 0;
+  const coinsSpent = spent?.total ?? 0;
+  return {
+    xp,
+    level: levelForXp(xp),
+    xpIntoLevel: xp % XP_PER_LEVEL,
+    coinsEarned,
+    coinsSpent,
+    coins: Math.max(0, coinsEarned - coinsSpent),
+    owned: ownedRows.map((row) => ({ catId: row.catId, active: row.active === 1 })),
+  };
+}
+
+export async function buyCat(catId: string) {
+  const unlock = catUnlocks[catId];
+  if (!unlock) throw new Error("Unknown cat.");
+  if (unlock.level <= 1) return;
+  const progress = await getCatProgress();
+  if (progress.owned.some((cat) => cat.catId === catId)) return;
+  if (progress.level < unlock.level) {
+    throw new Error(`Reach level ${unlock.level} to buy this cat.`);
+  }
+  if (progress.coins < unlock.price) {
+    throw new Error("Not enough coins for this cat yet.");
+  }
+  await (await getDb()).execute(
+    "INSERT OR IGNORE INTO ownedCats (catId, active, pricePaid) VALUES ($1, 1, $2)",
+    [catId, unlock.price],
+  );
+}
+
+export async function setCatActive(catId: string, active: boolean) {
+  await (await getDb()).execute(
+    "UPDATE ownedCats SET active = $1 WHERE catId = $2",
+    [active ? 1 : 0, catId],
+  );
+}

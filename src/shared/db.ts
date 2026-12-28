@@ -62,6 +62,21 @@ async function open() {
     await db.execute("ALTER TABLE books ADD COLUMN currency TEXT NOT NULL DEFAULT ''");
   }
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
+  // One reward ledger row per finished book, created when the book is first
+  // seen; rewards are kept even if the book is later edited or removed.
+  await db.execute(`CREATE TABLE IF NOT EXISTS bookRewards (
+    bookId INTEGER PRIMARY KEY,
+    xp INTEGER NOT NULL,
+    coins INTEGER NOT NULL)`);
+  // The original orange tabby starts owned and active. Other cats are added
+  // here when bought; active controls whether an owned cat roams the library.
+  await db.execute(`CREATE TABLE IF NOT EXISTS ownedCats (
+    catId TEXT PRIMARY KEY,
+    active INTEGER NOT NULL DEFAULT 1,
+    pricePaid INTEGER NOT NULL DEFAULT 0)`);
+  await db.execute(
+    "INSERT OR IGNORE INTO ownedCats (catId, active, pricePaid) VALUES ('orange-tabby', 1, 0)",
+  );
   await db.execute(`CREATE TABLE IF NOT EXISTS meals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date TEXT NOT NULL,
