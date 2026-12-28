@@ -271,14 +271,14 @@ ANIMATION_SCALE = {
     "red-fluffy-cat": {"groom": 1.06, "happy": 1.03, "look": 1.02},
     "red-white-cat": {"walk": 1.02, "jump": 1.01, "look": 0.99, "rest": 1.01},
     "siamese-cat": {"walk": 0.99, "jump": 0.94, "groom": 0.93, "happy": 0.96, "rest": 0.99},
-    "tajlfe-cat": {"walk": 1.07, "jump": 1.08, "groom": 0.91, "happy": 0.89, "rest": 1.13},
+    "tjalfe-cat": {"walk": 1.07, "jump": 1.08, "groom": 0.91, "happy": 0.89, "rest": 1.13},
 }
 
 # Small size tweaks so the cats are not all exactly the same build.
 CAT_HEIGHT_SCALE = {
     "grey-kitten-cat": 0.92,  # a little smaller
     "gismo-cat": 0.93,        # slightly smaller
-    "tajlfe-cat": 1.24,       # a little bigger
+    "tjalfe-cat": 1.24,       # a little bigger
 }
 
 

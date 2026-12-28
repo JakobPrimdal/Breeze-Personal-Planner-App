@@ -115,5 +115,5 @@ export const cats: CatSprite[] = [
   generatedCat("red-fluffy-cat", "Ginger Fluffy", { idle: 6, walk: 4, jump: 2, happy: 7, groom: 7, look: 7, rest: 7 }),
   generatedCat("red-white-cat", "Ginger & White", { idle: 6, walk: 4, jump: 2, happy: 6, groom: 7, look: 7, rest: 7 }),
   generatedCat("siamese-cat", "Siamese", { idle: 6, walk: 4, jump: 2, happy: 7, groom: 7, rest: 7, blink: 7 }),
-  generatedCat("tajlfe-cat", "Tajlfe", { idle: 6, walk: 4, jump: 2, happy: 7, groom: 7, rest: 7 }),
+  generatedCat("tjalfe-cat", "Tjalfe", { idle: 6, walk: 4, jump: 2, happy: 7, groom: 7, rest: 7 }),
 ];
