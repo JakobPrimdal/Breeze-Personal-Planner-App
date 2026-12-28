@@ -238,11 +238,12 @@ function LibraryCat({ cat, index, total }: { cat: CatSprite; index: number; tota
   );
 }
 
-export default function LibraryCats() {
+export default function LibraryCats({ activeCatIds }: { activeCatIds: string[] }) {
+  const roaming = cats.filter((cat) => activeCatIds.includes(cat.id));
   return (
     <>
-      {cats.map((cat, index) => (
-        <LibraryCat key={cat.id} cat={cat} index={index} total={cats.length} />
+      {roaming.map((cat, index) => (
+        <LibraryCat key={cat.id} cat={cat} index={index} total={roaming.length} />
       ))}
     </>
   );

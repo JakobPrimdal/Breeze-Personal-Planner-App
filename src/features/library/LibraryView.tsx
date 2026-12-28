@@ -4,6 +4,14 @@ import { addBook, deleteBook, getBooks, updateBook, type Book, type NewBook } fr
 import BookCover from "./BookCover";
 import BookForm from "./BookForm";
 import LibraryCats from "./LibraryCat";
+import CatShop from "./CatShop";
+import {
+  buyCat,
+  getCatProgress,
+  setCatActive,
+  syncBookRewards,
+  type CatProgress,
+} from "./catProgress";
 import type { ShelfStyle } from "./shelfStyle";
 import { formatPrice, getLibraryValueTotals } from "./libraryValue";
 import {
@@ -77,6 +85,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
   showCount: boolean;
 }) {
   const [books, setBooks] = useState<Book[]>([]);
+  const [progress, setProgress] = useState<CatProgress | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [selected, setSelected] = useState<Book | null>(null);
@@ -87,8 +96,9 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
   useEffect(() => { saveBookSort(sort); }, [sort]);
 
   const load = useCallback(
-    () => getBooks().then((next) => {
-      setBooks(next);
+    () => Promise.all([getBooks(), syncBookRewards().then(getCatProgress)]).then(([nextBooks, nextProgress]) => {
+      setBooks(nextBooks);
+      setProgress(nextProgress);
       setLoaded(true);
     }),
     [],
@@ -129,6 +139,7 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
   const shelves = getLibraryShelves(books, sort);
   const seeds = new Map(books.map((book, i) => [book.id, i]));
   const valueTotals = getLibraryValueTotals(books);
+  const activeCatIds = progress?.owned.filter((cat) => cat.active).map((cat) => cat.catId) ?? [];
 
   return (
     <>
@@ -224,7 +235,14 @@ export default function LibraryView({ shelfStyle, showValue, showCount }: {
             </div>
           ))}
         </div>
-        {loaded && <LibraryCats />}
+        {loaded && progress && (
+          <CatShop
+            progress={progress}
+            onBuy={(catId) => run(buyCat(catId))}
+            onToggleRoam={(catId, active) => run(setCatActive(catId, active))}
+          />
+        )}
+        {loaded && progress && <LibraryCats activeCatIds={activeCatIds} />}
       </div>
 
       {selected && (
