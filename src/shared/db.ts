@@ -1,8 +1,11 @@
 import Database from "@tauri-apps/plugin-sql";
 
 async function open() {
-  // A relative path is stored in the app's own data folder for each user
-  const db = await Database.load("sqlite:planner.db");
+  // A relative path is stored in the app's own data folder for each user.
+  // Development and installed builds use separate files so testing in
+  // `tauri dev` never touches the real planner data.
+  const dbFile = import.meta.env.DEV ? "planner.db" : "breeze.db";
+  const db = await Database.load(`sqlite:${dbFile}`);
   await db.execute(`CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,

@@ -25,7 +25,7 @@ This app must remain a fully **local** application when finished.
 - The Google Books API key comes from `VITE_GOOGLE_BOOKS_API_KEY` in a gitignored `.env` file (see `.env.example`); Vite embeds it into the frontend bundle at build time so it ships inside the built app/DMG. Never commit `.env` or hardcode the key. HTTP access is scoped in `src-tauri/capabilities/default.json` to Google Books and Near Fine hosts only.
 - Do not add analytics, telemetry, crash reporting, cloud sync, remote auth, CDN scripts/styles/fonts, or auto-update/network dependencies on your own.
 - Fonts and assets must stay bundled locally (the project uses `@fontsource/*` packages).
-- SQLite uses `Database.load("sqlite:planner.db")`; relative paths are stored in the app's own local data folder for each user. Local dev database copies live in the gitignored `.data/` folder (with root-level `planner.db*` files also ignored). Keep the database local and self-contained; do not add path assumptions or external storage.
+- SQLite uses `Database.load("sqlite:<file>")`; relative paths are stored in the app's own local data folder for each user. Development (`npm run tauri dev`) uses `planner.db`, while installed/release builds use `breeze.db` so dev testing never touches real planner data. Local dev database copies live in the gitignored `.data/` folder (with root-level `planner.db*` files also ignored). Keep the database local and self-contained; do not add path assumptions or external storage.
 - If a task seems to require any network or external service, **ask the user first** rather than guessing.
 
 ## Saving rule (important)
