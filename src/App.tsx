@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import { key } from "./shared/dates";
 import { getUsageDays, recordUsageDay } from "./features/today/streakData";
 import TodayView from "./features/today/TodayView";
@@ -81,7 +82,11 @@ export default function App() {
   useEffect(() => { saveShowLibraryCount(showLibraryCount); }, [showLibraryCount]);
   const [usageDays, setUsageDays] = useState<number | null>(null);
   const [usageError, setUsageError] = useState("");
+  const [appVersion, setAppVersion] = useState("");
   const recordedDate = useRef("");
+  useEffect(() => {
+    getVersion().then(setAppVersion).catch(() => {});
+  }, []);
 
   // Using the app in any way records today as a day used (once per day)
   const recordUsage = useCallback(() => {
@@ -332,9 +337,11 @@ export default function App() {
               showLibraryCount={showLibraryCount}
               onShowLibraryCountChange={setShowLibraryCount} />
             <small>Private to you</small>
-            <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
-              Version v. 1.0
-            </small>
+            {appVersion && (
+              <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
+                Version v. {appVersion}
+              </small>
+            )}
           </div>
         </nav>
         <main>
