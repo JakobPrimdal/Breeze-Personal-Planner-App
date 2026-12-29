@@ -100,7 +100,7 @@ export default function StatsView() {
           <section className="card stats-card">
             <header><h3>Habits</h3><span>{periodName}</span></header>
             <div className="stats-number">{stats.habits}</div>
-            <p className="stats-caption">habit check-ins</p>
+            <p className="stats-caption">habits completed</p>
           </section>
           <section className="card stats-card">
             <header><h3>Goals</h3><span>{periodName}</span></header>
