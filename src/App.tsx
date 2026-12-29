@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import { key } from "./shared/dates";
 import { getUsageDays, recordUsageDay } from "./features/today/streakData";
 import TodayView from "./features/today/TodayView";
@@ -9,6 +10,7 @@ import VisionBoardView from "./features/visionBoard/VisionBoardView";
 import HabitTrackerView from "./features/habits/HabitTrackerView";
 import MealsView from "./features/meals/MealsView";
 import LibraryView from "./features/library/LibraryView";
+import StatsView from "./features/stats/StatsView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
 import SettingsMenu from "./shared/SettingsMenu";
 import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
@@ -80,7 +82,11 @@ export default function App() {
   useEffect(() => { saveShowLibraryCount(showLibraryCount); }, [showLibraryCount]);
   const [usageDays, setUsageDays] = useState<number | null>(null);
   const [usageError, setUsageError] = useState("");
+  const [appVersion, setAppVersion] = useState("");
   const recordedDate = useRef("");
+  useEffect(() => {
+    getVersion().then(setAppVersion).catch(() => {});
+  }, []);
 
   // Using the app in any way records today as a day used (once per day)
   const recordUsage = useCallback(() => {
@@ -316,6 +322,11 @@ export default function App() {
             <span>New page</span>
           </button>
           <div className="nav-bottom">
+            <button type="button" className={`nav-stats${page === "Stats" ? " active" : ""}`}
+              onClick={() => openPage("Stats")}>
+              <NavIcon page="Stats" />
+              <span>Stats</span>
+            </button>
             <SettingsMenu theme={theme} onChange={setTheme}
               nickname={nickname} onNicknameChange={setNickname}
               showShelfStyle={page === "My Library"}
@@ -326,9 +337,11 @@ export default function App() {
               showLibraryCount={showLibraryCount}
               onShowLibraryCountChange={setShowLibraryCount} />
             <small>Private to you</small>
-            <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
-              Version v. 1.0
-            </small>
+            {appVersion && (
+              <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
+                Version {appVersion}
+              </small>
+            )}
           </div>
         </nav>
         <main>
@@ -343,6 +356,7 @@ export default function App() {
             : page === "My Library" ? (
               <LibraryView shelfStyle={shelfStyle} showValue={showLibraryValue} showCount={showLibraryCount} />
             )
+            : page === "Stats" ? <StatsView />
             : activeCustomPage ? (
               <CustomPageView page={activeCustomPage}
                 onEdit={() => setPageForm({ page: activeCustomPage })}

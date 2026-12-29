@@ -1,4 +1,5 @@
 import { getDb } from "../../shared/db";
+import { key } from "../../shared/dates";
 import type { Item } from "../../shared/types";
 
 export async function getWeek(week: string) {
@@ -18,6 +19,13 @@ export async function addItem(title: string, week: string, date: string | null, 
 export async function updateItem(i: Item) {
   await (await getDb()).execute("UPDATE items SET isDone = $1, isPriority = $2 WHERE id = $3",
     [i.isDone, i.isPriority, i.id]);
+}
+export async function toggleItemDone(i: Item) {
+  const isDone = i.isDone ? 0 : 1;
+  const completedAt = isDone ? (i.completedAt ?? key(new Date())) : null;
+  await (await getDb()).execute(
+    "UPDATE items SET isDone = $1, completedAt = $2 WHERE id = $3",
+    [isDone, completedAt, i.id]);
 }
 export async function deleteItem(id: number) {
   await (await getDb()).execute("DELETE FROM items WHERE id = $1", [id]);

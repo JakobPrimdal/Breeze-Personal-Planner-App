@@ -46,6 +46,18 @@ A live version of Breeze is installed on at least one customer's MacBook, and up
 - Database migrations must preserve all existing customer data when upgrading from any older schema version.
 - Keep the production app identifier and production database filename (`breeze.db`) stable so a new DMG upgrades the existing install and keeps using the customer's existing database.
 
+## Versioning (important)
+
+Breeze uses semantic versioning (`MAJOR.MINOR.PATCH`).
+
+- Bump **MINOR** (`1.0.0 → 1.1.0`) whenever a new user-facing feature is added — a new page, widget, component type, capability, etc.
+- Bump **PATCH** (`1.1.0 → 1.1.1`) for bug fixes, copy/style tweaks, performance improvements, and other changes that do not add a feature.
+- Bump **MAJOR** (`1.x.x → 2.0.0`) only for major milestones, redesigns, or incompatible changes.
+- Do not bump for docs-only, internal refactors, or test changes with no user-visible effect.
+- Bump once per feature branch before committing/merging, not on every commit.
+- Always update all version files together: `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, plus the matching lockfile entries in `package-lock.json` and `src-tauri/Cargo.lock`.
+- The sidebar version is read at runtime via Tauri's `getVersion()`; never hardcode the app version in React.
+
 ## Architecture (follow this)
 
 ### Structure
@@ -115,6 +127,7 @@ scripts/                  Helper scripts (make-icon.py builds the macOS icon)
 
 - Reuse existing components (e.g. `DayCard`, `Donut`, `BookCover`, `HabitsCard`) and the existing visual language: Fraunces headings, DM Sans body, Allura script accents, and the CSS variables in `styles.css`. Prefer reusing existing components/data modules before adding new ones.
 - Today's day stepper moves the selected local day one day at a time (no date picker), with an optional jump back to today when viewing another day; the date line, week strip, to-do donut/list, and HabitsCard/donut all follow the selected day.
+- Period jump buttons: hide the jump-to-current pill (`Today`, `This week`, `This month`, `This year`) whenever the view is already on the current day/week/month/year. Only show it while browsing another period (already enforced in Today, Calendar, Goals, Habit Tracking, Meals, and Stats). Apply the same rule to any new paged view.
 - Keep styles in `src/styles.css` consistent with the existing classes; there is no CSS framework or UI library.
 - Never hardcode colors in components or new CSS rules. Use the semantic CSS variables (`--blush`, `--paper`, `--pink`, `--plum`, `--gold`, `--brand`, `--ink`, `--muted`, `--surface-2`, `--line`, `--shelf-*`, `--wood-*`, `--wood-dark-*`, shadows, etc.) so every color scheme works everywhere.
 - Color schemes are applied via `document.documentElement.dataset.theme = id`. Base themes live in `themes` and seasonal themes in `seasonalThemes` in `src/shared/theme.ts` (both are validated when loading `planner-color-scheme`); the settings menu lists seasonal themes under their own **Seasonal schemes** section. To add a theme, add it to `src/shared/theme.ts` and add a matching `html[data-theme="<id>"]` variable block in `src/styles.css` defining the full variable set (including the shelf and wood variables). The seasonal themes (Christmas lights, Fall leaves, Spring blossoms, and Summer suns) reveal the decorative `.season-decor` string in the sidebar (hidden in all other themes); keep their colors in theme variables. The user's chosen scheme is persisted locally in `localStorage` under `planner-color-scheme` (it is a UI preference, not planner data).
@@ -129,7 +142,6 @@ scripts/                  Helper scripts (make-icon.py builds the macOS icon)
 - Make focused changes that match the surrounding code style and naming.
 - Do not commit generated/ignored files (see `.gitignore`), local databases, or editor/OS files.
 - Do not add dependencies unless needed; if uncertain, ask.
-- If bumping the app version, update all three places: `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
 - If adding a Tauri plugin, update `src-tauri/Cargo.toml`, `src-tauri/src/main.rs`, the permissions in `src-tauri/capabilities/`, and `package.json` as needed.
 - `README.md` is for humans using/building the app; `AGENTS.md` is the contributor/agent rulebook.
 - README rule: whenever you make a change, check whether your work changes — or should change — anything documented in `README.md` (user-facing features, commands, build steps, network/privacy behavior, architecture, preferences, etc.). If so, do **not** edit `README.md` on your own: ask the user first, show them what you propose to change, and only update `README.md` after they approve.

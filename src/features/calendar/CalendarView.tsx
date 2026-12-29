@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDays, key, monday, short } from "../../shared/dates";
 import type { Item } from "../../shared/types";
-import { addItem, deleteItem, getItemsInRange, updateItem } from "../week/weekData";
+import { addItem, deleteItem, getItemsInRange, toggleItemDone, updateItem } from "../week/weekData";
 import { getHabitCounts, getHabits, toggleHabit, type Habit } from "../today/habitData";
 import DayCard from "../week/DayCard";
 
@@ -80,7 +80,9 @@ export default function CalendarView() {
         <button aria-label="Previous month" onClick={() => shiftMonth(-1)}>‹</button>
         <strong>{cursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</strong>
         <button aria-label="Next month" onClick={() => shiftMonth(1)}>›</button>
-        <button className="pill" onClick={goToday}>Today</button>
+        {selectedKey !== todayKey && (
+          <button className="pill" onClick={goToday}>Today</button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
 
@@ -135,7 +137,7 @@ export default function CalendarView() {
             className={selectedKey === todayKey ? "today" : ""}
             items={selectedItems}
             onAdd={(t, isPriority) => run(addItem(t, selectedWeek, selectedKey, isPriority))}
-            onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
+            onToggle={(i) => run(toggleItemDone(i))}
             onStar={(i) => run(updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }))}
             onDelete={(i) => run(deleteItem(i.id))} />
           <section className="card calendar-habits">
