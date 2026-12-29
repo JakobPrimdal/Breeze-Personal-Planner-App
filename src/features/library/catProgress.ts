@@ -51,9 +51,11 @@ export function rewardsForBook(pages: number | null) {
 
 // Awards every finished book that does not yet have a reward row, so books
 // already in the library count retroactively. Existing rewards stay fixed
-// when a book is later edited.
+// when a book is later edited, and rewards for removed books are cleaned up.
+// Bought cats are never removed here.
 export async function syncBookRewards() {
   const db = await getDb();
+  await db.execute("DELETE FROM bookRewards WHERE bookId NOT IN (SELECT id FROM books)");
   const books = await db.select<{ id: number; pages: number | null }[]>(
     "SELECT id, pages FROM books",
   );

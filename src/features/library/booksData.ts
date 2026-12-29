@@ -39,5 +39,8 @@ export async function updateBook(b: Book) {
       b.notes, b.isbn, b.price, b.currency, b.description, b.id]);
 }
 export async function deleteBook(id: number) {
-  await (await getDb()).execute("DELETE FROM books WHERE id = $1", [id]);
+  const db = await getDb();
+  // Remove the book's reward first so a failed delete cannot leave orphaned XP/coins.
+  await db.execute("DELETE FROM bookRewards WHERE bookId = $1", [id]);
+  await db.execute("DELETE FROM books WHERE id = $1", [id]);
 }

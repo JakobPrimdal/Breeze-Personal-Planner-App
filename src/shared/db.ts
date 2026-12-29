@@ -66,7 +66,8 @@ async function open() {
   }
   await db.execute("CREATE INDEX IF NOT EXISTS books_finished ON books (finished)");
   // One reward ledger row per finished book, created when the book is first
-  // seen; rewards are kept even if the book is later edited or removed.
+  // seen. Rewards stay fixed if a book is edited and are deleted when the
+  // book is removed from the library.
   await db.execute(`CREATE TABLE IF NOT EXISTS bookRewards (
     bookId INTEGER PRIMARY KEY,
     xp INTEGER NOT NULL,
