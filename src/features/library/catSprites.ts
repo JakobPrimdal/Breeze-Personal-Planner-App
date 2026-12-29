@@ -69,11 +69,15 @@ type FrameCounts = {
 
 const activityKeys: CatActivityKey[] = ["happy", "groom", "look", "rest", "blink"];
 
+// The non-original cats play their animations much slower than the original
+// orange tabby.
+const GENERATED_ANIMATION_SPEED = 0.35;
+
 function generatedCat(id: string, name: string, counts: FrameCounts): CatSprite {
   const animation = (key: CatAnimationKey, fps: number): CatAnimation | undefined => {
     const frames = counts[key];
     if (!frames) return undefined;
-    return { src: sprite(id, key), frames, fps };
+    return { src: sprite(id, key), frames, fps: fps * GENERATED_ANIMATION_SPEED };
   };
   const animations: CatAnimations = {
     idle: animation("idle", 3)!,
