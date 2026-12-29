@@ -46,6 +46,18 @@ A live version of Breeze is installed on at least one customer's MacBook, and up
 - Database migrations must preserve all existing customer data when upgrading from any older schema version.
 - Keep the production app identifier and production database filename (`breeze.db`) stable so a new DMG upgrades the existing install and keeps using the customer's existing database.
 
+## Versioning (important)
+
+Breeze uses semantic versioning (`MAJOR.MINOR.PATCH`).
+
+- Bump **MINOR** (`1.0.0 → 1.1.0`) whenever a new user-facing feature is added — a new page, widget, component type, capability, etc.
+- Bump **PATCH** (`1.1.0 → 1.1.1`) for bug fixes, copy/style tweaks, performance improvements, and other changes that do not add a feature.
+- Bump **MAJOR** (`1.x.x → 2.0.0`) only for major milestones, redesigns, or incompatible changes.
+- Do not bump for docs-only, internal refactors, or test changes with no user-visible effect.
+- Bump once per feature branch before committing/merging, not on every commit.
+- Always update all version files together: `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, plus the matching lockfile entries in `package-lock.json` and `src-tauri/Cargo.lock`.
+- The sidebar version is read at runtime via Tauri's `getVersion()`; never hardcode the app version in React.
+
 ## Architecture (follow this)
 
 ### Structure
@@ -129,7 +141,6 @@ scripts/                  Helper scripts (make-icon.py builds the macOS icon)
 - Make focused changes that match the surrounding code style and naming.
 - Do not commit generated/ignored files (see `.gitignore`), local databases, or editor/OS files.
 - Do not add dependencies unless needed; if uncertain, ask.
-- If bumping the app version, update all three places: `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
 - If adding a Tauri plugin, update `src-tauri/Cargo.toml`, `src-tauri/src/main.rs`, the permissions in `src-tauri/capabilities/`, and `package.json` as needed.
 - `README.md` is for humans using/building the app; `AGENTS.md` is the contributor/agent rulebook.
 - README rule: whenever you make a change, check whether your work changes — or should change — anything documented in `README.md` (user-facing features, commands, build steps, network/privacy behavior, architecture, preferences, etc.). If so, do **not** edit `README.md` on your own: ask the user first, show them what you propose to change, and only update `README.md` after they approve.
