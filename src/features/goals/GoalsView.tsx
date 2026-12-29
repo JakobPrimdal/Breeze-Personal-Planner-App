@@ -66,6 +66,10 @@ export default function GoalsView() {
   };
 
   const done = goals.filter((g) => g.isDone).length;
+  const today = localToday();
+  const isCurrentPeriod = scope === "day" ? period === key(today)
+    : scope === "month" ? period === monthKey(today)
+    : period === yearKey(today);
 
   return (
     <>
@@ -87,7 +91,9 @@ export default function GoalsView() {
         <button aria-label={`Previous ${scope}`} onClick={() => move(-1)}>‹</button>
         <strong>{labelOf(scope, anchor)}</strong>
         <button aria-label={`Next ${scope}`} onClick={() => move(1)}>›</button>
-        <button className="pill" onClick={jumpToNow}>{jumpLabel(scope)}</button>
+        {!isCurrentPeriod && (
+          <button className="pill" onClick={jumpToNow}>{jumpLabel(scope)}</button>
+        )}
       </div>
 
       <div className="columns">

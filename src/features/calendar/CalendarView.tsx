@@ -80,7 +80,9 @@ export default function CalendarView() {
         <button aria-label="Previous month" onClick={() => shiftMonth(-1)}>‹</button>
         <strong>{cursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</strong>
         <button aria-label="Next month" onClick={() => shiftMonth(1)}>›</button>
-        <button className="pill" onClick={goToday}>Today</button>
+        {selectedKey !== todayKey && (
+          <button className="pill" onClick={goToday}>Today</button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
 

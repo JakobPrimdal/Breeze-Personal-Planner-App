@@ -144,10 +144,15 @@ export default function HabitTrackerView() {
   const [error, setError] = useState("");
   const [busyCell, setBusyCell] = useState<string | null>(null);
 
-  const todayKey = key(localToday());
+  const today = localToday();
+  const todayKey = key(today);
   const range = rangeFor(scope, anchor);
   const from = key(range.start);
   const to = key(range.end);
+  const isCurrentPeriod = scope === "day" ? key(anchor) === todayKey
+    : scope === "week" ? key(monday(anchor)) === key(monday(today))
+    : scope === "month" ? monthKey(anchor) === monthKey(today)
+    : anchor.getFullYear() === today.getFullYear();
 
   const load = useCallback(async () => {
     const [allHabits, entries] = await Promise.all([getAllHabits(), getHabitLogs(from, to)]);
@@ -224,7 +229,9 @@ export default function HabitTrackerView() {
         <button aria-label={`Previous ${scope}`} onClick={() => move(-1)}>‹</button>
         <strong>{labelOf(scope, anchor)}</strong>
         <button aria-label={`Next ${scope}`} onClick={() => move(1)}>›</button>
-        <button className="pill" onClick={jumpToNow}>{jumpLabel(scope)}</button>
+        {!isCurrentPeriod && (
+          <button className="pill" onClick={jumpToNow}>{jumpLabel(scope)}</button>
+        )}
       </div>
 
       <section className="card habit-history-card">

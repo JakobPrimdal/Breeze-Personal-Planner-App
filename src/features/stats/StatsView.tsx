@@ -54,6 +54,15 @@ function shift(tab: PeriodTab, anchor: Date, dir: number) {
 const jumpLabel = (tab: PeriodTab) =>
   tab === "week" ? "This week" : tab === "month" ? "This month" : "This year";
 
+function isCurrentPeriod(tab: PeriodTab, anchor: Date) {
+  const today = new Date();
+  if (tab === "week") return key(monday(anchor)) === key(monday(today));
+  if (tab === "month") {
+    return anchor.getFullYear() === today.getFullYear() && anchor.getMonth() === today.getMonth();
+  }
+  return anchor.getFullYear() === today.getFullYear();
+}
+
 export default function StatsView() {
   const [tab, setTab] = useState<PeriodTab>("week");
   const [anchor, setAnchor] = useState(localToday);
@@ -86,7 +95,9 @@ export default function StatsView() {
           <button aria-label={`Previous ${tab}`} onClick={() => setAnchor(shift(tab, anchor, -1))}>‹</button>
           <strong>{labelOf(tab, anchor)}</strong>
           <button aria-label={`Next ${tab}`} onClick={() => setAnchor(shift(tab, anchor, 1))}>›</button>
-          <button className="pill" onClick={() => setAnchor(localToday())}>{jumpLabel(tab)}</button>
+          {!isCurrentPeriod(tab, anchor) && (
+            <button className="pill" onClick={() => setAnchor(localToday())}>{jumpLabel(tab)}</button>
+          )}
         </div>
       )}
 
