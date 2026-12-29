@@ -37,6 +37,15 @@ Everything must be saved automatically for the user by default. Nothing should b
 - Reload from the source of truth after mutations so the UI matches what was saved (see the `run`/`load` pattern in the views).
 - Confirmation dialogs are only for destructive actions; they must never be the step that saves ordinary edits.
 
+## Live customer installs (important)
+
+A live version of Breeze is installed on at least one customer's MacBook, and upgrades are delivered by giving them a new DMG installer.
+
+- Every change must be backwards compatible with existing installs.
+- Database changes must be non-destructive: only add tables, columns, and indexes with idempotent statements (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN`). Never drop, rename, truncate, or overwrite existing tables, columns, or rows, and never replace or reset the database file in a way that could lose customer data.
+- Database migrations must preserve all existing customer data when upgrading from any older schema version.
+- Keep the production app identifier and production database filename (`breeze.db`) stable so a new DMG upgrades the existing install and keeps using the customer's existing database.
+
 ## Architecture (follow this)
 
 ### Structure
