@@ -339,7 +339,7 @@ export default function App() {
             <small>Private to you</small>
             {appVersion && (
               <small style={{ display: "block", fontSize: 10, opacity: 0.6, marginTop: 2 }}>
-                v. {appVersion}
+                Version {appVersion}
               </small>
             )}
           </div>
