@@ -9,17 +9,18 @@ export interface CatUnlock {
 
 // The orange tabby is owned from the start. The remaining cats are grouped
 // across three unlock levels (2-4), and every cat on the same level costs the
-// same number of coins.
+// same number of coins. Prices are set so a level-up alone is not enough to
+// afford the next cat; readers need to keep finishing books to earn coins.
 export const catUnlocks: Record<string, CatUnlock> = {
   "orange-tabby": { level: 1, price: 0 },
-  "brown-cat": { level: 2, price: 20 },
-  "gismo-cat": { level: 2, price: 20 },
-  "grey-kitten-cat": { level: 2, price: 20 },
-  "grey-tabby-cat": { level: 3, price: 40 },
-  "red-fluffy-cat": { level: 3, price: 40 },
-  "red-white-cat": { level: 3, price: 40 },
-  "siamese-cat": { level: 4, price: 60 },
-  "tjalfe-cat": { level: 4, price: 60 },
+  "brown-cat": { level: 2, price: 50 },
+  "gismo-cat": { level: 2, price: 50 },
+  "grey-kitten-cat": { level: 2, price: 50 },
+  "grey-tabby-cat": { level: 3, price: 100 },
+  "red-fluffy-cat": { level: 3, price: 100 },
+  "red-white-cat": { level: 3, price: 100 },
+  "siamese-cat": { level: 4, price: 150 },
+  "tjalfe-cat": { level: 4, price: 150 },
 };
 
 export interface OwnedCat {
@@ -44,8 +45,8 @@ export function levelForXp(xp: number) {
 export function rewardsForBook(pages: number | null) {
   const pageCount = Math.max(0, Math.floor(pages ?? 0));
   return {
-    xp: 10 + Math.floor(pageCount / 10),
-    coins: 5 + Math.floor(pageCount / 20),
+    xp: 2 + Math.floor(pageCount / 50),
+    coins: 1 + Math.floor(pageCount / 100),
   };
 }
 
