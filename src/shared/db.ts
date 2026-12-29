@@ -105,6 +105,9 @@ async function open() {
     componentId TEXT NOT NULL,
     position INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (pageId, componentId))`);
+  // Records one-time data migrations so they run at most once per database.
+  await db.execute(`CREATE TABLE IF NOT EXISTS schemaMigrations (
+    name TEXT PRIMARY KEY)`);
   return db;
 }
 

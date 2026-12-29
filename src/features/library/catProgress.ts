@@ -50,11 +50,46 @@ export function rewardsForBook(pages: number | null) {
   };
 }
 
+const CAT_ECONOMY_MIGRATION = "cat-economy-rebalance";
+
+// Recalculates every existing reward and reprices owned cats once for the
+// harder economy, so current XP, levels and coins also reflect the new values.
+// The marker keeps later edits and purchases from being recalculated again.
+async function migrateCatEconomy() {
+  const db = await getDb();
+  const applied = await db.select<{ name: string }[]>(
+    "SELECT name FROM schemaMigrations WHERE name = $1",
+    [CAT_ECONOMY_MIGRATION],
+  );
+  if (applied.length > 0) return;
+  const books = await db.select<{ id: number; pages: number | null }[]>(
+    "SELECT id, pages FROM books",
+  );
+  for (const book of books) {
+    const reward = rewardsForBook(book.pages);
+    await db.execute(
+      "UPDATE bookRewards SET xp = $1, coins = $2 WHERE bookId = $3",
+      [reward.xp, reward.coins, book.id],
+    );
+  }
+  for (const [catId, unlock] of Object.entries(catUnlocks)) {
+    await db.execute(
+      "UPDATE ownedCats SET pricePaid = $1 WHERE catId = $2",
+      [unlock.price, catId],
+    );
+  }
+  await db.execute(
+    "INSERT OR IGNORE INTO schemaMigrations (name) VALUES ($1)",
+    [CAT_ECONOMY_MIGRATION],
+  );
+}
+
 // Awards every finished book that does not yet have a reward row, so books
 // already in the library count retroactively. Existing rewards stay fixed
 // when a book is later edited, and rewards for removed books are cleaned up.
 // Bought cats are never removed here.
 export async function syncBookRewards() {
+  await migrateCatEconomy();
   const db = await getDb();
   await db.execute("DELETE FROM bookRewards WHERE bookId NOT IN (SELECT id FROM books)");
   const books = await db.select<{ id: number; pages: number | null }[]>(
@@ -73,6 +108,7 @@ export async function syncBookRewards() {
 }
 
 export async function getCatProgress(): Promise<CatProgress> {
+  await migrateCatEconomy();
   const db = await getDb();
   const [totals] = await db.select<{ xp: number; coins: number }[]>(
     "SELECT COALESCE(SUM(xp), 0) AS xp, COALESCE(SUM(coins), 0) AS coins FROM bookRewards",
