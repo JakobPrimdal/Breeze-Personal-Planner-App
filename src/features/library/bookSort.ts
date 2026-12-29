@@ -59,7 +59,7 @@ export function getLibraryShelves(books: Book[], sort: BookSort): LibraryShelf[]
 
   if (sort === "finished") {
     const sorted = [...books].sort((a, b) =>
-      b.finished.localeCompare(a.finished) || b.id - a.id);
+      a.finished.localeCompare(b.finished) || a.id - b.id);
     return toRows(sorted).map((row, i) => ({ key: `shelf:${i}`, rows: [row] }));
   }
 
