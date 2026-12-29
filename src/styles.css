@@ -220,11 +220,12 @@ html[data-theme="summer"] .season-decor i:nth-child(5) { margin-top:4px; transfo
 html[data-theme="summer"] .season-decor i:nth-child(6) { margin-top:4px; transform:rotate(0deg); }
 html[data-theme="summer"] .season-decor i:nth-child(7) { margin-top:5px; transform:rotate(35deg) scale(.9); }
 * { box-sizing:border-box; margin:0; padding:0; }
-body { font-family:"DM Sans",sans-serif; background:var(--blush); color:var(--ink); }
+html, body, #root { height:100%; }
+body { overflow:hidden; font-family:"DM Sans",sans-serif; background:var(--blush); color:var(--ink); }
 h1,h2,h3 { font-family:Fraunces,serif; }
 h1 { font-size:42px; margin-bottom:16px; }
 .script { font-family:Allura,cursive; font-size:30px; color:var(--plum); }
-.app { display:flex; height:100vh; }
+.app { display:flex; height:100%; }
 nav { width:220px; flex:none; background:var(--brand); color:var(--on-brand); padding:28px 14px; display:flex; flex-direction:column; gap:6px; }
 nav h2 { margin:0 10px 20px; }
 nav > button { display:flex; align-items:center; gap:10px; text-align:left; padding:10px 12px; border-radius:10px; color:var(--on-brand); }
