@@ -49,6 +49,11 @@ export default function NavIcon({ page }: { page: string }) {
           <path d="M16 3c-1.5 1-2 2.8-2 5s.5 4 2 5v8" />
         </>
       )}
+      {page === "Stats" && (
+        <>
+          <path d="M4 20V13M10 20V7M16 20v-4M20 20H4" />
+        </>
+      )}
       {page === "My Library" && (
         <>
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />

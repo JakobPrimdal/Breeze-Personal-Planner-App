@@ -9,6 +9,7 @@ import VisionBoardView from "./features/visionBoard/VisionBoardView";
 import HabitTrackerView from "./features/habits/HabitTrackerView";
 import MealsView from "./features/meals/MealsView";
 import LibraryView from "./features/library/LibraryView";
+import StatsView from "./features/stats/StatsView";
 import NavIcon, { type NavPage } from "./shared/NavIcon";
 import SettingsMenu from "./shared/SettingsMenu";
 import { applyTheme, getStoredTheme, type ThemeId } from "./shared/theme";
@@ -316,6 +317,11 @@ export default function App() {
             <span>New page</span>
           </button>
           <div className="nav-bottom">
+            <button type="button" className={`nav-stats${page === "Stats" ? " active" : ""}`}
+              onClick={() => openPage("Stats")}>
+              <NavIcon page="Stats" />
+              <span>Stats</span>
+            </button>
             <SettingsMenu theme={theme} onChange={setTheme}
               nickname={nickname} onNicknameChange={setNickname}
               showShelfStyle={page === "My Library"}
@@ -343,6 +349,7 @@ export default function App() {
             : page === "My Library" ? (
               <LibraryView shelfStyle={shelfStyle} showValue={showLibraryValue} showCount={showLibraryCount} />
             )
+            : page === "Stats" ? <StatsView />
             : activeCustomPage ? (
               <CustomPageView page={activeCustomPage}
                 onEdit={() => setPageForm({ page: activeCustomPage })}
