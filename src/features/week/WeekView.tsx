@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { addDays, key, monday, short } from "../../shared/dates";
 import type { Item } from "../../shared/types";
-import { addItem, deleteItem, getWeek, updateItem } from "./weekData";
+import { addItem, deleteItem, getWeek, toggleItemDone, updateItem } from "./weekData";
 import DayCard from "./DayCard";
 
 const names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -18,7 +18,7 @@ export default function WeekView() {
   const run = (change: Promise<void>) => change.then(load).catch(fail);
 
   const actions = {
-    onToggle: (i: Item) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 })),
+    onToggle: (i: Item) => run(toggleItemDone(i)),
     onStar: (i: Item) =>
       // a priority without a day would vanish if unstarred, so delete it
       run(i.date ? updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }) : deleteItem(i.id)),

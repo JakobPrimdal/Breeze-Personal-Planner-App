@@ -12,7 +12,12 @@ async function open() {
     week TEXT NOT NULL,
     date TEXT,
     isDone INTEGER NOT NULL DEFAULT 0,
-    isPriority INTEGER NOT NULL DEFAULT 0)`);
+    isPriority INTEGER NOT NULL DEFAULT 0,
+    completedAt TEXT)`);
+  const itemColumns = await db.select<{ name: string }[]>("PRAGMA table_info(items)");
+  if (!itemColumns.some((c) => c.name === "completedAt")) {
+    await db.execute("ALTER TABLE items ADD COLUMN completedAt TEXT");
+  }
   await db.execute(`CREATE TABLE IF NOT EXISTS habits (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -31,7 +36,12 @@ async function open() {
     title TEXT NOT NULL,
     scope TEXT NOT NULL CHECK (scope IN ('day', 'month', 'year')),
     period TEXT NOT NULL,
-    isDone INTEGER NOT NULL DEFAULT 0)`);
+    isDone INTEGER NOT NULL DEFAULT 0,
+    completedAt TEXT)`);
+  const goalColumns = await db.select<{ name: string }[]>("PRAGMA table_info(goals)");
+  if (!goalColumns.some((c) => c.name === "completedAt")) {
+    await db.execute("ALTER TABLE goals ADD COLUMN completedAt TEXT");
+  }
   await db.execute("CREATE INDEX IF NOT EXISTS goals_scope_period ON goals (scope, period)");
   await db.execute(`CREATE TABLE IF NOT EXISTS books (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

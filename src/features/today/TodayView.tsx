@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { addDays, key, monday, short } from "../../shared/dates";
 import type { Item } from "../../shared/types";
-import { addItem, deleteItem, getWeek, updateItem } from "../week/weekData";
+import { addItem, deleteItem, getWeek, toggleItemDone, updateItem } from "../week/weekData";
 import DayCard from "../week/DayCard";
 import HabitsCard from "./HabitsCard";
 import Donut from "./Donut";
@@ -102,7 +102,7 @@ export default function TodayView({ usageDays, usageError, nickname }: {
           <DayCard title={dayTitle} label={isToday ? undefined : short(selectedDay)}
             className="" items={dayItems}
             onAdd={(t, isPriority) => run(addItem(t, week, date, isPriority))}
-            onToggle={(i) => run(updateItem({ ...i, isDone: i.isDone ? 0 : 1 }))}
+            onToggle={(i) => run(toggleItemDone(i))}
             onStar={(i) => run(updateItem({ ...i, isPriority: i.isPriority ? 0 : 1 }))}
             onDelete={(i) => run(deleteItem(i.id))} />
         </div>
