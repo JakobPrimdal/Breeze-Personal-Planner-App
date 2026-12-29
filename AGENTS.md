@@ -58,6 +58,18 @@ Breeze uses semantic versioning (`MAJOR.MINOR.PATCH`).
 - Always update all version files together: `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, plus the matching lockfile entries in `package-lock.json` and `src-tauri/Cargo.lock`.
 - The sidebar version is read at runtime via Tauri's `getVersion()`; never hardcode the app version in React.
 
+## Git workflow (important)
+
+Before starting work on a new feature:
+
+1. Check out `main` and pull the latest changes (`git checkout main && git pull`).
+2. Create a new feature branch for the work (e.g. `feature/<name>`).
+3. Make all changes on that feature branch and open a pull request to merge it into `main`.
+
+`main` is protected: direct pushes are not allowed (not even force pushes), and all additions must go through a pull request approved/merged into `main`.
+
+- Before pushing to a branch that has a pull request, check whether the PR is still open first (e.g. `gh pr view <number>` or `gh pr status`). If it has already been merged or closed, do not push to that branch; pull the latest `main` and create a new feature branch and PR instead.
+
 ## Architecture (follow this)
 
 ### Structure
@@ -145,7 +157,7 @@ scripts/                  Helper scripts (make-icon.py builds the macOS icon)
 - If adding a Tauri plugin, update `src-tauri/Cargo.toml`, `src-tauri/src/main.rs`, the permissions in `src-tauri/capabilities/`, and `package.json` as needed.
 - `README.md` is for humans using/building the app; `AGENTS.md` is the contributor/agent rulebook.
 - README rule: whenever you make a change, check whether your work changes — or should change — anything documented in `README.md` (user-facing features, commands, build steps, network/privacy behavior, architecture, preferences, etc.). If so, do **not** edit `README.md` on your own: ask the user first, show them what you propose to change, and only update `README.md` after they approve.
-- Prefer feature branches for larger features and keep `main` buildable.
+- Keep `main` buildable; always work through a feature branch and pull request (see Git workflow above).
 
 ## Logical commits
 
