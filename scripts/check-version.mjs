@@ -7,6 +7,7 @@ const packageLock = JSON.parse(read("package-lock.json"));
 const tauriConfig = JSON.parse(read("src-tauri/tauri.conf.json"));
 const cargoToml = read("src-tauri/Cargo.toml");
 const cargoLock = read("src-tauri/Cargo.lock");
+const appSource = read("src/App.tsx");
 
 const cargoPackage = cargoToml.match(/\[package\]([\s\S]*?)(?:\n\[|$)/)?.[1] ?? "";
 const cargoVersion = cargoPackage.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
@@ -38,4 +39,17 @@ if (unique.size !== 1) {
   process.exit(1);
 }
 
-console.log(`All version files match: ${[...unique][0]}`);
+const hasDynamicVersionLabel =
+  appSource.includes('import { getVersion } from "@tauri-apps/api/app"')
+  && appSource.includes("getVersion()")
+  && appSource.includes("Version {appVersion}");
+const hardcodedVersionLabel = appSource.match(/Version\s+(?:v\.?\s*)?\d+\.\d+(?:\.\d+)?/);
+if (!hasDynamicVersionLabel || hardcodedVersionLabel) {
+  console.error(
+    "src/App.tsx must render the menu version label dynamically via getVersion() "
+    + '(expected "Version {appVersion}" with no hardcoded version)',
+  );
+  process.exit(1);
+}
+
+console.log(`All version files match: ${[...unique][0]}; menu label uses dynamic version`);
