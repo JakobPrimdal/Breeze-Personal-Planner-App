@@ -68,6 +68,8 @@ Before starting work on a new feature:
 
 `main` is protected: direct pushes are not allowed (not even force pushes), and all additions must go through a pull request approved/merged into `main`.
 
+- Before pushing to a branch that has a pull request, check whether the PR is still open first (e.g. `gh pr view <number>` or `gh pr status`). If it has already been merged or closed, do not push to that branch; pull the latest `main` and create a new feature branch and PR instead.
+
 ## Architecture (follow this)
 
 ### Structure
